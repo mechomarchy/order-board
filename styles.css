@@ -598,6 +598,93 @@ button, input {
   color: var(--accent-contrast);
 }
 
+/* Compact Live Sync Pill */
+.sync-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border-card);
+  background: var(--bg-card);
+  color: var(--fg-muted);
+  font-size: 0.74rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.sync-pill:hover {
+  background: var(--bg-elevated);
+  border-color: var(--border-strong);
+  color: var(--fg-primary);
+}
+
+.sync-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--fg-faint);
+  flex-shrink: 0;
+}
+
+.sync-pill.is-live {
+  color: var(--ink-green);
+  border-color: var(--ink-green-border);
+  background: var(--ink-green-bg);
+}
+
+.sync-pill.is-live .sync-dot {
+  background: var(--ink-green);
+  box-shadow: 0 0 0 3px rgba(135, 190, 140, 0.25);
+}
+
+.sync-pill.is-connecting .sync-dot,
+.sync-pill.is-offline .sync-dot {
+  background: var(--ink-ahead);
+}
+
+.sync-pill.is-permission,
+.sync-pill.is-error {
+  color: var(--danger);
+  border-color: var(--freezer-border);
+  background: var(--freezer-bg);
+}
+
+.sync-pill.is-permission .sync-dot,
+.sync-pill.is-error .sync-dot {
+  background: var(--danger);
+}
+
+.rule-code-box {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.73rem;
+  line-height: 1.45;
+  background: var(--bg-input);
+  border: 1px solid var(--border-strong);
+  border-radius: 9px;
+  padding: 9px 11px;
+  color: var(--fg-primary);
+  overflow-x: auto;
+  white-space: pre;
+  margin: 6px 0 8px;
+}
+
+.sync-alert {
+  background: var(--freezer-bg);
+  border: 1px solid var(--freezer-border);
+  color: var(--fg-primary);
+  border-radius: 10px;
+  padding: 10px 11px;
+  font-size: 0.78rem;
+  line-height: 1.45;
+}
+
+.sync-alert a {
+  color: var(--accent);
+  font-weight: 700;
+}
+
 /* Dropdown menus */
 .dropdown {
   position: relative;

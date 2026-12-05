@@ -479,32 +479,41 @@ export function normalizeItem(raw, categoryId, isSeparateCustomer = null) {
   };
 }
 
-export function loadState() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return createDefaultState();
-    const parsed = JSON.parse(raw);
-    const base = createDefaultState();
-    const orders = {
-      order1: { ...base.orders.order1, ...(parsed.orders?.order1 || {}) },
-      order2: { ...base.orders.order2, ...(parsed.orders?.order2 || {}) },
-      pfg: { ...base.orders.pfg, ...(parsed.orders?.pfg || {}) },
-    };
+export function normalizeState(parsed) {
+  const base = createDefaultState();
+  if (!parsed || typeof parsed !== 'object') return base;
 
-    const categories = Array.isArray(parsed.categories) && parsed.categories.length > 0
-      ? parsed.categories.map((c) => normalizeCategory(c))
+  const orders = {
+    order1: { ...base.orders.order1, ...(parsed.orders?.order1 || {}) },
+    order2: { ...base.orders.order2, ...(parsed.orders?.order2 || {}) },
+    pfg: { ...base.orders.pfg, ...(parsed.orders?.pfg || {}) },
+  };
+
+  const categories =
+    Array.isArray(parsed.categories) && parsed.categories.length > 0
+      ? parsed.categories.filter(Boolean).map((c) => normalizeCategory(c))
       : base.categories.map((c) =>
           c.id === 'pfg' ? { ...c, shipDate: orders.pfg.shipDate || c.shipDate } : { ...c }
         );
 
-    const items = {};
-    for (const cat of categories) {
-      const list = Array.isArray(parsed.items?.[cat.id])
-        ? parsed.items[cat.id]
-        : (base.items[cat.id] || []);
-      items[cat.id] = list.map((item) => normalizeItem(item, cat.id, cat.isPfg));
-    }
-    return { version: 2, categories, orders, items };
+  const items = {};
+  for (const cat of categories) {
+    const rawList = parsed.items?.[cat.id];
+    const list = Array.isArray(rawList)
+      ? rawList.filter(Boolean)
+      : rawList === undefined && !Array.isArray(parsed.categories)
+        ? base.items[cat.id] || []
+        : [];
+    items[cat.id] = list.map((item) => normalizeItem(item, cat.id, cat.isPfg));
+  }
+  return { version: 2, categories, orders, items };
+}
+
+export function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return createDefaultState();
+    return normalizeState(JSON.parse(raw));
   } catch {
     return createDefaultState();
   }

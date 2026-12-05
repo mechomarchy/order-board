@@ -4,9 +4,15 @@ import {
   loadState,
   normalizeCategory,
   normalizeItem,
+  normalizeState,
   saveState,
   uid,
-} from './data.js?v=12';
+} from './data.js?v=13';
+import {
+  BoardSyncManager,
+  DEFAULT_BOARD_ID,
+  DEFAULT_FIREBASE_URL,
+} from './sync.js?v=13';
 
 // ---------- Application State ----------
 const THEME_STORAGE_KEY = 'bakery-order-board:theme';
@@ -31,8 +37,11 @@ let activeTheme = (() => {
 let historyStack = [];
 let editingNameKey = null; // `${catId}:${itemId}`
 let editingCategoryId = null; // catId when inline-renaming a category title
-let openPopoverCtx = null; // { type: 'freezer' | 'item' | 'category', ... }
+let openPopoverCtx = null; // { type: 'freezer' | 'item' | 'category' | 'clear-order' | 'sync', ... }
 let toastTimer = null;
+let pendingRemoteState = null;
+let isDraggingNow = false;
+let syncManager = null;
 
 // ---------- DOM References ----------
 const leftColEl = document.getElementById('leftColumn');
@@ -50,6 +59,8 @@ const orderChipPfgEl = document.getElementById('orderChipPfg');
 const pfgChipLabelEl = document.getElementById('pfgChipLabel');
 const themeSwitcherEl = document.getElementById('themeSwitcher');
 const themeColorMeta = document.getElementById('themeColorMeta');
+const syncPillBtn = document.getElementById('syncPillBtn');
+const syncLabelEl = document.getElementById('syncLabel');
 const installAppBtn = document.getElementById('installAppBtn');
 
 const popoverBackdrop = document.getElementById('popoverBackdrop');
@@ -79,6 +90,7 @@ function mutate(fn, toastMessage = null) {
   pushUndoSnapshot();
   fn();
   saveState(state);
+  if (syncManager) syncManager.schedulePush();
   render();
   if (toastMessage) {
     showToast(toastMessage, true);
@@ -90,9 +102,27 @@ function undo() {
   closePopover();
   state = historyStack.pop();
   saveState(state);
+  if (syncManager) syncManager.schedulePush();
   updateUndoBtn();
   render();
   showToast('Undid last change', false);
+}
+
+function canApplyRemoteNow() {
+  if (isDraggingNow) return false;
+  if (!popoverEl.hidden) return false;
+  if (editingNameKey || editingCategoryId) return false;
+  if (document.activeElement && document.activeElement.tagName === 'INPUT') return false;
+  return true;
+}
+
+function applyPendingRemoteIfSafe() {
+  if (!pendingRemoteState || !canApplyRemoteNow()) return;
+  const incoming = pendingRemoteState;
+  pendingRemoteState = null;
+  state = normalizeState(incoming);
+  saveState(state);
+  render();
 }
 
 function updateUndoBtn() {
@@ -1002,6 +1032,7 @@ function closePopover() {
   popoverEl.hidden = true;
   popoverBackdrop.hidden = true;
   popoverEl.innerHTML = '';
+  queueMicrotask(applyPendingRemoteIfSafe);
 }
 
 popoverBackdrop.addEventListener('click', closePopover);
@@ -1816,6 +1847,7 @@ function startCategoryDrag(e, catId, sectionEl) {
 
   sectionEl.classList.add('is-cat-placeholder');
   document.body.classList.add('is-reordering');
+  isDraggingNow = true;
 
   const animateCards = (mutateDom) => {
     const cards = Array.from(document.querySelectorAll('.category-section')).filter((el) => el !== sectionEl);
@@ -1887,6 +1919,7 @@ function startCategoryDrag(e, catId, sectionEl) {
     }
     ghost.remove();
     document.body.classList.remove('is-reordering');
+    isDraggingNow = false;
 
     const byId = new Map(state.categories.map((c) => [c.id, c]));
     const nextCategories = [
@@ -1899,6 +1932,8 @@ function startCategoryDrag(e, catId, sectionEl) {
       mutate(() => {
         state.categories = nextCategories;
       });
+    } else {
+      applyPendingRemoteIfSafe();
     }
   };
 
@@ -1941,6 +1976,7 @@ function startPointerDrag(e, catId, itemId, rowEl) {
 
   rowEl.classList.add('is-placeholder');
   document.body.classList.add('is-reordering');
+  isDraggingNow = true;
 
   const animateShift = (mutateDom) => {
     const siblings = Array.from(listEl.children).filter((el) => el !== rowEl);
@@ -2008,9 +2044,12 @@ function startPointerDrag(e, catId, itemId, rowEl) {
     }
     ghost.remove();
     document.body.classList.remove('is-reordering');
+    isDraggingNow = false;
 
     if (finalIndex !== -1 && finalIndex !== fromIndex) {
       reorderItem(catId, fromIndex, finalIndex);
+    } else {
+      applyPendingRemoteIfSafe();
     }
   };
 
@@ -2285,6 +2324,190 @@ if ('serviceWorker' in navigator) {
     });
   });
 }
+
+// ---------- Live Sync Popover & Initialization ----------
+function updateSyncPill(info) {
+  if (!syncPillBtn || !syncLabelEl) return;
+  syncPillBtn.classList.remove('is-live', 'is-connecting', 'is-offline', 'is-permission', 'is-error');
+  if (info.status === 'live') {
+    syncPillBtn.classList.add('is-live');
+    syncLabelEl.textContent = 'Live';
+  } else if (info.status === 'connecting') {
+    syncPillBtn.classList.add('is-connecting');
+    syncLabelEl.textContent = 'Syncing…';
+  } else if (info.status === 'offline') {
+    syncPillBtn.classList.add('is-offline');
+    syncLabelEl.textContent = 'Offline';
+  } else if (info.status === 'permission') {
+    syncPillBtn.classList.add('is-permission');
+    syncLabelEl.textContent = 'Setup Sync';
+  } else if (info.status === 'error') {
+    syncPillBtn.classList.add('is-error');
+    syncLabelEl.textContent = 'Sync Error';
+  } else {
+    syncLabelEl.textContent = 'Local';
+  }
+  syncPillBtn.title = `${info.message} — click for sync settings`;
+}
+
+function openSyncPopover(anchorEl) {
+  openPopoverCtx = { type: 'sync', anchorEl };
+
+  const cfg = syncManager.config;
+  const st = syncManager.status;
+  const shareUrl = syncManager.buildShareLink();
+  const ruleSnippet = `"order_boards": {\n  "$boardId": {\n    ".read": true,\n    ".write": true\n  }\n}`;
+
+  popoverEl.innerHTML = `
+    <div class="pop-header">
+      <div>
+        <h3 class="pop-title">Live Multi-Device Sync</h3>
+        <div class="pop-subtitle">${escapeHtml(syncManager.statusMessage)}</div>
+      </div>
+      <button type="button" class="pop-close" data-close aria-label="Close">&times;</button>
+    </div>
+
+    ${
+      st === 'permission'
+        ? `
+      <div class="pop-section">
+        <div class="sync-alert">
+          <strong>One-time Firebase rule needed:</strong><br/>
+          Open your Firebase Realtime Database Rules for <code>scrabble-scorekeeper-9949c</code> and add this right next to <code>"scrabble_rooms"</code>, then click <strong>Publish</strong> and <strong>Connect</strong>:
+          <div class="rule-code-box">${escapeHtml(ruleSnippet)}</div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="btn-secondary" data-copy-rule>Copy rule</button>
+            <a class="btn-secondary" style="text-decoration:none; display:inline-flex; align-items:center;" href="https://console.firebase.google.com/project/scrabble-scorekeeper-9949c/database/scrabble-scorekeeper-9949c-default-rtdb/rules" target="_blank" rel="noopener">Open Firebase Rules ↗</a>
+          </div>
+        </div>
+      </div>
+    `
+        : ''
+    }
+
+    <div class="pop-section">
+      <div class="toggle-card ${cfg.enabled ? 'is-on' : ''}">
+        <label class="toggle-row">
+          <div>
+            <div class="toggle-row-title">Enable Live Sync</div>
+            <div class="toggle-row-sub">Every device on the same board syncs automatically</div>
+          </div>
+          <input type="checkbox" class="switch" id="syncEnabledSwitch" ${cfg.enabled ? 'checked' : ''} />
+        </label>
+      </div>
+    </div>
+
+    <div class="pop-section">
+      <label class="pop-label" for="syncBoardIdInput">Shared Board ID</label>
+      <input id="syncBoardIdInput" type="text" class="pop-input" value="${escapeAttr(cfg.boardId)}" placeholder="${DEFAULT_BOARD_ID}" autocomplete="off" />
+    </div>
+
+    <div class="pop-section">
+      <label class="pop-label" for="syncDbUrlInput">Firebase Realtime Database URL</label>
+      <input id="syncDbUrlInput" type="url" class="pop-input" value="${escapeAttr(cfg.dbUrl)}" placeholder="${DEFAULT_FIREBASE_URL}" autocomplete="off" />
+    </div>
+
+    ${
+      shareUrl
+        ? `
+      <div class="pop-section">
+        <span class="pop-label">Coworker / Phone Link</span>
+        <div class="stepper-row">
+          <input type="text" class="pop-input" id="syncShareInput" value="${escapeAttr(shareUrl)}" readonly />
+          <button type="button" class="btn-secondary" data-copy-share>Copy</button>
+        </div>
+      </div>
+    `
+        : ''
+    }
+
+    <div class="pop-footer">
+      <button type="button" class="btn-secondary" data-sync-now>Sync now</button>
+      <button type="button" class="btn-primary" data-save-sync>Save &amp; Connect</button>
+    </div>
+  `;
+
+  popoverEl.querySelector('[data-close]').addEventListener('click', closePopover);
+
+  const copyRuleBtn = popoverEl.querySelector('[data-copy-rule]');
+  if (copyRuleBtn) {
+    copyRuleBtn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(ruleSnippet);
+        copyRuleBtn.textContent = 'Copied ✓';
+      } catch {}
+    });
+  }
+
+  const copyShareBtn = popoverEl.querySelector('[data-copy-share]');
+  if (copyShareBtn) {
+    copyShareBtn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(shareUrl);
+        copyShareBtn.textContent = 'Copied ✓';
+      } catch {}
+    });
+  }
+
+  popoverEl.querySelector('[data-sync-now]').addEventListener('click', async () => {
+    closePopover();
+    const res = await syncManager.connect();
+    if (res?.ok) showToast('Synced with live board', false);
+  });
+
+  popoverEl.querySelector('[data-save-sync]').addEventListener('click', async () => {
+    const enabled = popoverEl.querySelector('#syncEnabledSwitch').checked;
+    const boardId = popoverEl.querySelector('#syncBoardIdInput').value;
+    const dbUrl = popoverEl.querySelector('#syncDbUrlInput').value;
+    closePopover();
+    const res = await syncManager.configure({ dbUrl, boardId, enabled });
+    if (res?.ok && enabled) {
+      showToast('Live sync connected!', false);
+    }
+  });
+
+  popoverEl.onkeydown = (e) => {
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      closePopover();
+    }
+  };
+
+  positionPopover(anchorEl);
+}
+
+if (syncPillBtn) {
+  syncPillBtn.addEventListener('click', () => openSyncPopover(syncPillBtn));
+}
+
+document.addEventListener('focusout', () => {
+  setTimeout(applyPendingRemoteIfSafe, 120);
+});
+
+// Initialize Sync Manager
+syncManager = new BoardSyncManager({
+  getLocalSharedState: () => ({
+    version: 2,
+    categories: state.categories,
+    orders: state.orders,
+    items: state.items,
+  }),
+  onRemoteState: (remoteData) => {
+    if (!canApplyRemoteNow()) {
+      pendingRemoteState = remoteData;
+      return;
+    }
+    state = normalizeState(remoteData);
+    saveState(state);
+    render();
+  },
+  onStatusChange: (info) => {
+    updateSyncPill(info);
+  },
+});
+
+syncManager.applyParamsFromUrl();
+syncManager.connect();
 
 // ---------- Initial Render ----------
 render();
