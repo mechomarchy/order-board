@@ -6,27 +6,14 @@ import {
   normalizeItem,
   saveState,
   uid,
-} from './data.js?v=6';
+} from './data.js?v=7';
 
 // ---------- Application State ----------
 const THEME_STORAGE_KEY = 'bakery-order-board:theme';
-const VALID_THEMES = [
-  'everforest',
-  'gruvbox',
-  'tokyo-night',
-  'nord',
-  'flexoki-light',
-  'lupine',
-  'catppuccin-latte',
-  'white',
-];
+const VALID_THEMES = ['tokyo-night', 'nord', 'catppuccin-latte', 'white'];
 const THEME_META_COLORS = {
-  everforest: '#21272c',
-  gruvbox: '#1e1e1e',
   'tokyo-night': '#13141c',
   nord: '#222730',
-  'flexoki-light': '#f2efe4',
-  lupine: '#ececec',
   'catppuccin-latte': '#e3e4e8',
   white: '#f5f5f5',
 };
@@ -36,9 +23,9 @@ let activeFilter = 'all'; // 'all' | 'order1' | 'order2' | 'pfg' | 'open'
 let activeTheme = (() => {
   try {
     const saved = localStorage.getItem(THEME_STORAGE_KEY);
-    return VALID_THEMES.includes(saved) ? saved : 'everforest';
+    return VALID_THEMES.includes(saved) ? saved : 'nord';
   } catch {
-    return 'everforest';
+    return 'nord';
   }
 })();
 let historyStack = [];
@@ -58,9 +45,10 @@ const order1SummaryEl = document.getElementById('order1Summary');
 const order2SummaryEl = document.getElementById('order2Summary');
 
 const filterPillsEl = document.getElementById('filterPills');
-const filterOrder1Btn = document.getElementById('filterOrder1');
-const filterOrder2Btn = document.getElementById('filterOrder2');
-const filterPfgBtn = document.getElementById('filterPfg');
+const orderChip1El = document.getElementById('orderChip1');
+const orderChip2El = document.getElementById('orderChip2');
+const orderChipPfgEl = document.getElementById('orderChipPfg');
+const pfgChipTextEl = document.getElementById('pfgChipText');
 const themeSwitcherEl = document.getElementById('themeSwitcher');
 const themeColorMeta = document.getElementById('themeColorMeta');
 const installAppBtn = document.getElementById('installAppBtn');
@@ -335,20 +323,23 @@ function renderHeaderAndControls() {
   const s2 = computeOrderStats('order2');
   const sp = computeOrderStats('pfg');
 
-  order1SummaryEl.textContent = s1.total ? `${s1.done}/${s1.total} done` : 'No items';
-  order2SummaryEl.textContent = s2.total ? `${s2.done}/${s2.total} done` : 'No items';
+  order1SummaryEl.textContent = s1.total ? `${s1.done}/${s1.total}` : '0';
+  order2SummaryEl.textContent = s2.total ? `${s2.done}/${s2.total}` : '0';
 
   const pfgCat = state.categories.find((c) => c.isPfg);
   const pfgLabel = pfgCat ? pfgCat.title : 'PFG';
   const pfgDateText = pfgCat?.shipDate || state.orders.pfg.shipDate;
-
-  filterOrder1Btn.innerHTML = `<span class="pill-dot" aria-hidden="true"></span><span>${escapeHtml(state.orders.order1.shipDate || 'Order 1')}</span>`;
-  filterOrder2Btn.innerHTML = `<span class="pill-dot" aria-hidden="true"></span><span>${escapeHtml(state.orders.order2.shipDate || 'Order 2')}</span>`;
-  filterPfgBtn.innerHTML = `<span class="pill-dot" aria-hidden="true"></span><span>${escapeHtml(pfgDateText ? `${pfgLabel} · ${pfgDateText}` : pfgLabel)}</span>`;
+  const pfgCountStr = sp.total ? ` · ${sp.done}/${sp.total}` : '';
+  pfgChipTextEl.textContent = pfgDateText
+    ? `${pfgLabel} ${pfgDateText}${pfgCountStr}`
+    : `${pfgLabel}${pfgCountStr}`;
 
   for (const pill of filterPillsEl.querySelectorAll('.pill')) {
     pill.classList.toggle('active', pill.dataset.filter === activeFilter);
   }
+  orderChip1El.classList.toggle('is-active', activeFilter === 'order1');
+  orderChip2El.classList.toggle('is-active', activeFilter === 'order2');
+  orderChipPfgEl.classList.toggle('is-active', activeFilter === 'pfg');
 
   return { sp };
 }
@@ -2093,6 +2084,129 @@ filterPillsEl.addEventListener('click', (e) => {
   activeFilter = btn.dataset.filter;
   render();
 });
+
+for (const btn of document.querySelectorAll('[data-order-filter]')) {
+  btn.addEventListener('click', () => {
+    const slot = btn.dataset.orderFilter;
+    activeFilter = activeFilter === slot ? 'all' : slot;
+    render();
+  });
+}
+
+// ---------- Safe Per-Order Clear Popover ----------
+function openClearOrderPopover(slot, anchorEl) {
+  openPopoverCtx = { type: 'clear-order', slot, anchorEl };
+
+  const pfgCat = state.categories.find((c) => c.isPfg);
+  const orderTitle =
+    slot === 'order1'
+      ? `Order 1 (${state.orders.order1.shipDate || 'Orange'}${state.orders.order1.poNumber ? ' · PO ' + state.orders.order1.poNumber : ''})`
+      : slot === 'order2'
+        ? `Order 2 (${state.orders.order2.shipDate || 'Green'}${state.orders.order2.poNumber ? ' · PO ' + state.orders.order2.poNumber : ''})`
+        : `${pfgCat?.title || 'PFG'}${pfgCat?.shipDate || state.orders.pfg.shipDate ? ' (' + (pfgCat?.shipDate || state.orders.pfg.shipDate) + ')' : ''}`;
+
+  let matchingItems = 0;
+  let aheadCount = 0;
+  for (const cat of state.categories) {
+    for (const item of state.items[cat.id] || []) {
+      if (item.orderSlot === slot) {
+        matchingItems += 1;
+        if (item.aheadTallies > 0) aheadCount += 1;
+      }
+    }
+  }
+
+  popoverEl.innerHTML = `
+    <div class="pop-header">
+      <div>
+        <h3 class="pop-title">Clear ${escapeHtml(orderTitle)}?</h3>
+        <div class="pop-subtitle">${matchingItems} item${matchingItems === 1 ? '' : 's'} currently in this order</div>
+      </div>
+      <button type="button" class="pop-close" data-close aria-label="Close">&times;</button>
+    </div>
+
+    <div class="pop-section">
+      <div class="inline-hint" style="margin-top:0; line-height:1.45;">
+        Clears pallet counts (standard &amp; case-count), tally marks, and checkmarks so you can enter next week's numbers.<br/>
+        <strong>Product names and freezer cases stay untouched.</strong>
+      </div>
+    </div>
+
+    <div class="pop-section">
+      ${
+        aheadCount > 0
+          ? `<label class="clear-opt-row">
+              <input type="checkbox" id="clearAheadChk" />
+              <span>Also clear working-ahead pallets (${aheadCount} item${aheadCount === 1 ? '' : 's'})</span>
+            </label>`
+          : ''
+      }
+      <label class="clear-opt-row">
+        <input type="checkbox" id="clearHeaderChk" />
+        <span>Also clear ${slot === 'pfg' ? 'Ship date' : 'Ship date &amp; PO #'}</span>
+      </label>
+    </div>
+
+    <div class="pop-footer">
+      <button type="button" class="btn-secondary" data-close>Cancel</button>
+      <button type="button" class="btn-danger-solid" data-confirm-clear ${matchingItems === 0 ? 'disabled' : ''}>Clear pallets</button>
+    </div>
+  `;
+
+  for (const closeBtn of popoverEl.querySelectorAll('[data-close]')) {
+    closeBtn.addEventListener('click', closePopover);
+  }
+
+  const confirmBtn = popoverEl.querySelector('[data-confirm-clear]');
+  confirmBtn.addEventListener('click', () => {
+    const clearAhead = Boolean(popoverEl.querySelector('#clearAheadChk')?.checked);
+    const clearHeader = Boolean(popoverEl.querySelector('#clearHeaderChk')?.checked);
+    closePopover();
+
+    mutate(() => {
+      for (const cat of state.categories) {
+        for (const item of state.items[cat.id] || []) {
+          if (item.orderSlot === slot) {
+            item.orderSlot = null;
+            item.useStandardPallets = false;
+            item.standardPallets = 1;
+            item.useCaseCounts = false;
+            item.caseCounts = [];
+            item.completedTallies = 0;
+            item.completed = false;
+            if (clearAhead) item.aheadTallies = 0;
+          }
+        }
+      }
+      if (clearHeader) {
+        if (slot === 'order1' || slot === 'order2') {
+          state.orders[slot].shipDate = '';
+          state.orders[slot].poNumber = '';
+        } else if (slot === 'pfg') {
+          state.orders.pfg.shipDate = '';
+          for (const cat of state.categories) {
+            if (cat.isPfg) cat.shipDate = '';
+          }
+        }
+      }
+    }, `Cleared ${matchingItems} item${matchingItems === 1 ? '' : 's'} from ${orderTitle}`);
+  });
+
+  popoverEl.onkeydown = (e) => {
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      closePopover();
+    }
+  };
+
+  positionPopover(anchorEl);
+}
+
+for (const clearBtn of document.querySelectorAll('[data-clear-order]')) {
+  clearBtn.addEventListener('click', () => {
+    openClearOrderPopover(clearBtn.dataset.clearOrder, clearBtn);
+  });
+}
 
 function applyTheme(themeName) {
   if (!VALID_THEMES.includes(themeName)) return;

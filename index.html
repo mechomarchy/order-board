@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="everforest">
+<html lang="en" data-theme="nord">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Order &amp; Inventory Board</title>
   <meta name="description" content="Digital bakery order &amp; freezer inventory whiteboard with color-coded orders, pallet tallies, and working-ahead tracking." />
-  <meta name="theme-color" content="#21272c" id="themeColorMeta" />
+  <meta name="theme-color" content="#222730" id="themeColorMeta" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Order Board" />
@@ -16,47 +16,103 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=6" />
+  <link rel="stylesheet" href="./styles.css?v=7" />
 </head>
 <body>
   <div class="app-shell">
-    <!-- Top Utility Bar -->
-    <header class="topbar" aria-label="Board controls">
-      <div class="filter-pills" id="filterPills" role="group" aria-label="Filter orders">
+    <!-- Compact Unified Top Bar: Filters + Inline SHIP/PO/Clear Order Chips + Themes -->
+    <header class="topbar" aria-label="Orders, filters, and themes">
+      <!-- Quick View Filter (All / Open) -->
+      <div class="filter-pills" id="filterPills" role="group" aria-label="View filter">
         <button type="button" class="pill active" data-filter="all">All</button>
-        <button type="button" class="pill pill-orange" data-filter="order1" id="filterOrder1">Order 1</button>
-        <button type="button" class="pill pill-green" data-filter="order2" id="filterOrder2">Order 2</button>
-        <button type="button" class="pill pill-blue" data-filter="pfg" id="filterPfg">PFG</button>
-        <button type="button" class="pill" data-filter="open">Open only</button>
+        <button type="button" class="pill" data-filter="open">Open</button>
       </div>
 
-      <!-- Theme Picker -->
+      <!-- Unified Compact Order Chips (Inline Ship Date, PO #, Filter, & Safe Clear) -->
+      <div class="order-chips" aria-label="Weekly orders">
+        <!-- Order 1 (Orange) -->
+        <div class="order-chip chip-orange" id="orderChip1">
+          <button type="button" class="order-chip-filter ink-orange" data-order-filter="order1" title="Filter to Order 1">
+            <span class="pill-dot" aria-hidden="true"></span>
+            <span class="chip-count" id="order1Summary">0/0</span>
+          </button>
+          <input
+            type="text"
+            class="chip-input chip-date ink-orange"
+            id="order1Ship"
+            aria-label="Order 1 Ship Date"
+            placeholder="Ship"
+            autocomplete="off"
+            spellcheck="false"
+          />
+          <span class="chip-sep" aria-hidden="true">PO</span>
+          <input
+            type="text"
+            class="chip-input chip-po ink-orange"
+            id="order1Po"
+            aria-label="Order 1 PO Number"
+            placeholder="PO #"
+            autocomplete="off"
+            spellcheck="false"
+          />
+          <button type="button" class="chip-clear-btn" data-clear-order="order1" title="Clear Order 1 pallet numbers for a new week" aria-label="Clear Order 1 pallet numbers">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>
+          </button>
+        </div>
+
+        <!-- Order 2 (Green) -->
+        <div class="order-chip chip-green" id="orderChip2">
+          <button type="button" class="order-chip-filter ink-green" data-order-filter="order2" title="Filter to Order 2">
+            <span class="pill-dot" aria-hidden="true"></span>
+            <span class="chip-count" id="order2Summary">0/0</span>
+          </button>
+          <input
+            type="text"
+            class="chip-input chip-date ink-green"
+            id="order2Ship"
+            aria-label="Order 2 Ship Date"
+            placeholder="Ship"
+            autocomplete="off"
+            spellcheck="false"
+          />
+          <span class="chip-sep" aria-hidden="true">PO</span>
+          <input
+            type="text"
+            class="chip-input chip-po ink-green"
+            id="order2Po"
+            aria-label="Order 2 PO Number"
+            placeholder="PO #"
+            autocomplete="off"
+            spellcheck="false"
+          />
+          <button type="button" class="chip-clear-btn" data-clear-order="order2" title="Clear Order 2 pallet numbers for a new week" aria-label="Clear Order 2 pallet numbers">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>
+          </button>
+        </div>
+
+        <!-- PFG / Separate Customer (Blue) -->
+        <div class="order-chip chip-blue" id="orderChipPfg">
+          <button type="button" class="order-chip-filter ink-blue" data-order-filter="pfg" id="filterPfg" title="Filter to PFG">
+            <span class="pill-dot" aria-hidden="true"></span>
+            <span id="pfgChipText">PFG</span>
+          </button>
+          <button type="button" class="chip-clear-btn" data-clear-order="pfg" title="Clear PFG pallet numbers for a new week" aria-label="Clear PFG pallet numbers">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Compact 4-Theme Switcher (2 Dark | 2 Light) -->
       <div class="theme-switcher" id="themeSwitcher" role="group" aria-label="Color theme">
-        <button type="button" class="theme-chip active" data-theme-choice="everforest" title="Everforest (dark)">
-          <span class="theme-dot" style="background:#a7c080"></span>
-          <span>Everforest</span>
-        </button>
-        <button type="button" class="theme-chip" data-theme-choice="gruvbox" title="Gruvbox (dark)">
-          <span class="theme-dot" style="background:#e1875c"></span>
-          <span>Gruvbox</span>
-        </button>
         <button type="button" class="theme-chip" data-theme-choice="tokyo-night" title="Tokyo Night (dark)">
           <span class="theme-dot" style="background:#7aa2f7"></span>
           <span>Tokyo</span>
         </button>
-        <button type="button" class="theme-chip" data-theme-choice="nord" title="Nord (dark)">
+        <button type="button" class="theme-chip active" data-theme-choice="nord" title="Nord (dark)">
           <span class="theme-dot" style="background:#88c0d0"></span>
           <span>Nord</span>
         </button>
         <span class="theme-divider" aria-hidden="true"></span>
-        <button type="button" class="theme-chip" data-theme-choice="flexoki-light" title="Flexoki Light">
-          <span class="theme-dot theme-dot-light" style="background:#d0772b"></span>
-          <span>Flexoki</span>
-        </button>
-        <button type="button" class="theme-chip" data-theme-choice="lupine" title="Lupine (light)">
-          <span class="theme-dot theme-dot-light" style="background:#4a2fd0"></span>
-          <span>Lupine</span>
-        </button>
         <button type="button" class="theme-chip" data-theme-choice="catppuccin-latte" title="Catppuccin Latte (light)">
           <span class="theme-dot theme-dot-light" style="background:#ea76cb"></span>
           <span>Latte</span>
@@ -73,69 +129,9 @@
       </button>
     </header>
 
-    <!-- Main Board Surface -->
+    <!-- Main Board Surface (Categories start right at the top!) -->
     <main class="whiteboard-frame">
       <div class="whiteboard-surface" id="whiteboard">
-        <!-- Top Center SHIP / P.O. Header -->
-        <section class="board-header" aria-label="Primary customer shipping dates and PO numbers">
-          <div class="ship-po-card">
-            <div class="ship-po-grid">
-              <div class="ship-po-label ship-label">SHIP</div>
-              <div class="ship-po-cell">
-                <input
-                  type="text"
-                  class="header-input ink-orange"
-                  id="order1Ship"
-                  aria-label="Order 1 Ship Date"
-                  placeholder="Date"
-                  autocomplete="off"
-                  spellcheck="false"
-                />
-              </div>
-              <div class="ship-po-cell">
-                <input
-                  type="text"
-                  class="header-input ink-green"
-                  id="order2Ship"
-                  aria-label="Order 2 Ship Date"
-                  placeholder="Date"
-                  autocomplete="off"
-                  spellcheck="false"
-                />
-              </div>
-
-              <div class="ship-po-label po-label">P.O.</div>
-              <div class="ship-po-cell">
-                <input
-                  type="text"
-                  class="header-input ink-orange"
-                  id="order1Po"
-                  aria-label="Order 1 PO Number"
-                  placeholder="PO #"
-                  autocomplete="off"
-                  spellcheck="false"
-                />
-              </div>
-              <div class="ship-po-cell">
-                <input
-                  type="text"
-                  class="header-input ink-green"
-                  id="order2Po"
-                  aria-label="Order 2 PO Number"
-                  placeholder="PO #"
-                  autocomplete="off"
-                  spellcheck="false"
-                />
-              </div>
-
-              <div class="ship-po-spacer"></div>
-              <div class="order-summary ink-orange" id="order1Summary"></div>
-              <div class="order-summary ink-green" id="order2Summary"></div>
-            </div>
-          </div>
-        </section>
-
-        <!-- Two-Column Fixed Category Grid -->
         <div class="board-columns">
           <div class="board-col" id="leftColumn"></div>
           <div class="board-col" id="rightColumn"></div>
@@ -151,6 +147,6 @@
   <!-- Subtle Toast Notification -->
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-  <script type="module" src="./app.js?v=6"></script>
+  <script type="module" src="./app.js?v=7"></script>
 </body>
 </html>
