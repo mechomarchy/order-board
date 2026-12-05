@@ -1,5 +1,6 @@
 // Initial board state seeded directly from the 12/4 whiteboard photo
 export const STORAGE_KEY = 'bakery-order-board:v1';
+export const DEFAULT_EDIT_PIN = '5313';
 
 export const DEFAULT_CATEGORIES = [
   { id: 'breads', title: 'Breads', column: 'left', isPfg: false, shipDate: '' },
@@ -22,6 +23,7 @@ export function normalizeCategory(raw) {
 export function createDefaultState() {
   return {
     version: 2,
+    editPin: DEFAULT_EDIT_PIN,
     categories: DEFAULT_CATEGORIES.map((c) => ({ ...c })),
     orders: {
       order1: {
@@ -506,7 +508,12 @@ export function normalizeState(parsed) {
         : [];
     items[cat.id] = list.map((item) => normalizeItem(item, cat.id, cat.isPfg));
   }
-  return { version: 2, categories, orders, items };
+  const editPin =
+    typeof parsed.editPin === 'string' && parsed.editPin.trim()
+      ? parsed.editPin.trim()
+      : DEFAULT_EDIT_PIN;
+
+  return { version: 2, editPin, categories, orders, items };
 }
 
 export function loadState() {

@@ -685,6 +685,89 @@ button, input {
   font-weight: 700;
 }
 
+/* Read-Only / Edit Lock Pill */
+.lock-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border-card);
+  background: var(--bg-card);
+  color: var(--fg-muted);
+  font-size: 0.74rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.lock-pill:hover {
+  background: var(--bg-elevated);
+  border-color: var(--border-strong);
+  color: var(--fg-primary);
+}
+
+.lock-pill.is-unlocked {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: var(--bg-elevated);
+}
+
+/* ==========================================================================
+   READ-ONLY (VIEW MODE) — CLEAN DISPLAY, ZERO ACCIDENTAL EDITS
+   ========================================================================== */
+
+body.is-readonly .drag-handle,
+body.is-readonly .cat-drag-handle,
+body.is-readonly .cat-action-btn,
+body.is-readonly .row-edit-btn,
+body.is-readonly .add-item-btn,
+body.is-readonly .add-category-btn,
+body.is-readonly .assign-order-btn,
+body.is-readonly .chip-clear-btn,
+body.is-readonly .tally-micro-controls,
+body.is-readonly .check-btn.is-unchecked {
+  display: none !important;
+}
+
+body.is-readonly .item-row {
+  grid-template-columns: 58px 146px 1fr;
+  padding-left: 6px;
+}
+
+body.is-readonly .item-row:hover {
+  background: transparent;
+  border-color: transparent;
+}
+
+body.is-readonly .freezer-btn,
+body.is-readonly .product-name-btn,
+body.is-readonly .circled-num-btn,
+body.is-readonly .case-pill-btn,
+body.is-readonly .tally-btn,
+body.is-readonly .check-btn,
+body.is-readonly .ahead-btn,
+body.is-readonly .category-title-btn {
+  cursor: default;
+  pointer-events: none;
+}
+
+body.is-readonly .chip-input,
+body.is-readonly .pfg-date-input {
+  pointer-events: none;
+  cursor: default;
+}
+
+body.is-readonly .freezer-btn.is-empty {
+  opacity: 0.25;
+}
+
+@media (max-width: 520px) {
+  body.is-readonly .item-row {
+    grid-template-columns: 50px 118px 1fr;
+  }
+}
+
 /* Dropdown menus */
 .dropdown {
   position: relative;

@@ -1,5 +1,6 @@
 import {
   DEFAULT_CATEGORIES,
+  DEFAULT_EDIT_PIN,
   createDefaultState,
   loadState,
   normalizeCategory,
@@ -7,15 +8,16 @@ import {
   normalizeState,
   saveState,
   uid,
-} from './data.js?v=13';
+} from './data.js?v=14';
 import {
   BoardSyncManager,
   DEFAULT_BOARD_ID,
   DEFAULT_FIREBASE_URL,
-} from './sync.js?v=13';
+} from './sync.js?v=14';
 
 // ---------- Application State ----------
 const THEME_STORAGE_KEY = 'bakery-order-board:theme';
+const EDIT_UNLOCKED_KEY = 'bakery-order-board:edit-unlocked:v1';
 const VALID_THEMES = ['tokyo-night', 'nord', 'catppuccin-latte', 'white'];
 const THEME_META_COLORS = {
   'tokyo-night': '#13141c',
@@ -32,6 +34,13 @@ let activeTheme = (() => {
     return VALID_THEMES.includes(saved) ? saved : 'nord';
   } catch {
     return 'nord';
+  }
+})();
+let isEditUnlocked = (() => {
+  try {
+    return localStorage.getItem(EDIT_UNLOCKED_KEY) === 'true';
+  } catch {
+    return false;
   }
 })();
 let historyStack = [];
@@ -61,6 +70,9 @@ const themeSwitcherEl = document.getElementById('themeSwitcher');
 const themeColorMeta = document.getElementById('themeColorMeta');
 const syncPillBtn = document.getElementById('syncPillBtn');
 const syncLabelEl = document.getElementById('syncLabel');
+const lockPillBtn = document.getElementById('lockPillBtn');
+const lockIconEl = document.getElementById('lockIcon');
+const lockLabelEl = document.getElementById('lockLabel');
 const installAppBtn = document.getElementById('installAppBtn');
 
 const popoverBackdrop = document.getElementById('popoverBackdrop');
@@ -87,6 +99,7 @@ function commitState(skipUndo = false) {
 }
 
 function mutate(fn, toastMessage = null) {
+  if (!isEditUnlocked) return;
   pushUndoSnapshot();
   fn();
   saveState(state);
@@ -98,6 +111,7 @@ function mutate(fn, toastMessage = null) {
 }
 
 function undo() {
+  if (!isEditUnlocked) return;
   if (!historyStack.length) return;
   closePopover();
   state = historyStack.pop();
@@ -106,6 +120,39 @@ function undo() {
   updateUndoBtn();
   render();
   showToast('Undid last change', false);
+}
+
+function setEditUnlocked(unlocked) {
+  isEditUnlocked = Boolean(unlocked);
+  try {
+    localStorage.setItem(EDIT_UNLOCKED_KEY, isEditUnlocked ? 'true' : 'false');
+  } catch {}
+  applyEditLockUI();
+  if (!isEditUnlocked) {
+    editingNameKey = null;
+    editingCategoryId = null;
+    closePopover();
+    render();
+  }
+}
+
+function applyEditLockUI() {
+  document.body.classList.toggle('is-readonly', !isEditUnlocked);
+
+  for (const inp of [order1ShipInput, order1PoInput, order2ShipInput, order2PoInput, pfgShipInput]) {
+    if (inp) inp.readOnly = !isEditUnlocked;
+  }
+
+  if (lockPillBtn && lockIconEl && lockLabelEl) {
+    lockPillBtn.classList.toggle('is-unlocked', isEditUnlocked);
+    lockLabelEl.textContent = isEditUnlocked ? 'Editing' : 'View only';
+    lockPillBtn.title = isEditUnlocked
+      ? 'Editing unlocked — click to lock or change PIN'
+      : 'Read-only mode — click to unlock editing';
+    lockIconEl.innerHTML = isEditUnlocked
+      ? '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>'
+      : '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>';
+  }
 }
 
 function canApplyRemoteNow() {
@@ -459,6 +506,7 @@ function renderCategory(cat) {
     pfgDate.className = 'pfg-date-input';
     pfgDate.value = cat.shipDate || (cat.id === 'pfg' ? state.orders.pfg.shipDate : '');
     pfgDate.placeholder = 'Date';
+    pfgDate.readOnly = !isEditUnlocked;
     pfgDate.setAttribute('aria-label', `${cat.title} Shipping Date`);
     pfgDate.autocomplete = 'off';
     pfgDate.spellcheck = false;
@@ -2484,14 +2532,150 @@ document.addEventListener('focusout', () => {
   setTimeout(applyPendingRemoteIfSafe, 120);
 });
 
+// ---------- Read-Only / Edit Lock Popover ----------
+function openLockPopover(anchorEl) {
+  openPopoverCtx = { type: 'lock', anchorEl };
+  const currentPin = state.editPin || DEFAULT_EDIT_PIN;
+
+  if (!isEditUnlocked) {
+    popoverEl.innerHTML = `
+      <div class="pop-header">
+        <div>
+          <h3 class="pop-title">Unlock Editing</h3>
+          <div class="pop-subtitle">Board is read-only on this device</div>
+        </div>
+        <button type="button" class="pop-close" data-close aria-label="Close">&times;</button>
+      </div>
+
+      <div class="pop-section">
+        <label class="pop-label" for="unlockPinInput">Enter Edit PIN</label>
+        <input id="unlockPinInput" type="password" inputmode="numeric" class="pop-input center" placeholder="PIN" autocomplete="off" />
+        <div class="inline-hint" id="pinErrorMsg" style="color:var(--danger); display:none; margin-top:6px;">Incorrect PIN</div>
+        <div class="inline-hint" style="margin-top:6px;">Stays unlocked on this device once entered.</div>
+      </div>
+
+      <div class="pop-footer">
+        <button type="button" class="btn-secondary" data-close>Cancel</button>
+        <button type="button" class="btn-primary" data-unlock-submit>Unlock</button>
+      </div>
+    `;
+
+    for (const c of popoverEl.querySelectorAll('[data-close]')) {
+      c.addEventListener('click', closePopover);
+    }
+
+    const input = popoverEl.querySelector('#unlockPinInput');
+    const errEl = popoverEl.querySelector('#pinErrorMsg');
+
+    const tryUnlock = () => {
+      if (input.value.trim() === currentPin) {
+        closePopover();
+        setEditUnlocked(true);
+        showToast('Editing unlocked on this device', false);
+      } else {
+        errEl.style.display = 'block';
+        input.select();
+        input.focus();
+      }
+    };
+
+    popoverEl.querySelector('[data-unlock-submit]').addEventListener('click', tryUnlock);
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        tryUnlock();
+      } else if (e.key === 'Escape') {
+        e.preventDefault();
+        closePopover();
+      } else {
+        errEl.style.display = 'none';
+      }
+    });
+
+    positionPopover(anchorEl);
+    input.focus();
+    return;
+  }
+
+  // Already unlocked: allow locking back to read-only OR changing the PIN
+  popoverEl.innerHTML = `
+    <div class="pop-header">
+      <div>
+        <h3 class="pop-title">Editing Unlocked</h3>
+        <div class="pop-subtitle">This device can edit the shared board</div>
+      </div>
+      <button type="button" class="pop-close" data-close aria-label="Close">&times;</button>
+    </div>
+
+    <div class="pop-section">
+      <label class="pop-label" for="changePinInput">Edit PIN (synced across devices)</label>
+      <div class="stepper-row">
+        <input id="changePinInput" type="text" inputmode="numeric" class="pop-input center" value="${escapeAttr(currentPin)}" placeholder="e.g. 5313" autocomplete="off" />
+        <button type="button" class="btn-secondary" data-save-pin>Update</button>
+      </div>
+    </div>
+
+    <div class="pop-footer">
+      <button type="button" class="btn-secondary" data-lock-now>Lock (View only)</button>
+      <button type="button" class="btn-primary" data-close>Done</button>
+    </div>
+  `;
+
+  for (const c of popoverEl.querySelectorAll('[data-close]')) {
+    c.addEventListener('click', closePopover);
+  }
+
+  popoverEl.querySelector('[data-lock-now]').addEventListener('click', () => {
+    setEditUnlocked(false);
+    showToast('Switched to view-only mode', false);
+  });
+
+  const pinInput = popoverEl.querySelector('#changePinInput');
+  const savePin = () => {
+    const nextPin = pinInput.value.trim();
+    if (!nextPin) {
+      pinInput.focus();
+      return;
+    }
+    mutate(() => {
+      state.editPin = nextPin;
+    });
+    closePopover();
+    showToast('Updated edit PIN', false);
+  };
+
+  popoverEl.querySelector('[data-save-pin]').addEventListener('click', savePin);
+  pinInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      savePin();
+    } else if (e.key === 'Escape') {
+      e.preventDefault();
+      closePopover();
+    }
+  });
+
+  positionPopover(anchorEl);
+}
+
+if (lockPillBtn) {
+  lockPillBtn.addEventListener('click', () => openLockPopover(lockPillBtn));
+}
+
+applyEditLockUI();
+
 // Initialize Sync Manager
 syncManager = new BoardSyncManager({
-  getLocalSharedState: () => ({
-    version: 2,
-    categories: state.categories,
-    orders: state.orders,
-    items: state.items,
-  }),
+  getLocalSharedState: () => {
+    if (!isEditUnlocked) return null;
+    return {
+      version: 2,
+      editPin: state.editPin || DEFAULT_EDIT_PIN,
+      categories: state.categories,
+      orders: state.orders,
+      items: state.items,
+    };
+  },
   onRemoteState: (remoteData) => {
     if (!canApplyRemoteNow()) {
       pendingRemoteState = remoteData;
