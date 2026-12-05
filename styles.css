@@ -415,20 +415,11 @@ button, input {
 
 .topbar {
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  margin-bottom: 14px;
-}
-
-.topbar-left,
-.topbar-right {
-  display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 8px 10px;
+  margin-bottom: 14px;
 }
 
 .brand-badge {

@@ -54,25 +54,6 @@ const themeSwitcherEl = document.getElementById('themeSwitcher');
 const themeColorMeta = document.getElementById('themeColorMeta');
 const installAppBtn = document.getElementById('installAppBtn');
 
-const undoBtn = document.getElementById('undoBtn');
-const legendBtn = document.getElementById('legendBtn');
-const legendBar = document.getElementById('legendBar');
-const legendTallySample = document.getElementById('legendTallySample');
-
-const clearMenuBtn = document.getElementById('clearMenuBtn');
-const clearMenu = document.getElementById('clearMenu');
-const clearOrder1Label = document.getElementById('clearOrder1Label');
-const clearOrder2Label = document.getElementById('clearOrder2Label');
-const clearPfgLabel = document.getElementById('clearPfgLabel');
-
-const moreMenuBtn = document.getElementById('moreMenuBtn');
-const moreMenu = document.getElementById('moreMenu');
-const exportJsonBtn = document.getElementById('exportJsonBtn');
-const importJsonBtn = document.getElementById('importJsonBtn');
-const importFileInput = document.getElementById('importFileInput');
-const printBoardBtn = document.getElementById('printBoardBtn');
-const resetSampleBtn = document.getElementById('resetSampleBtn');
-
 const popoverBackdrop = document.getElementById('popoverBackdrop');
 const popoverEl = document.getElementById('popover');
 const toastEl = document.getElementById('toast');
@@ -117,7 +98,7 @@ function undo() {
 }
 
 function updateUndoBtn() {
-  undoBtn.disabled = historyStack.length === 0;
+  // Keyboard Ctrl+Z & toast undo remain available without a topbar button
 }
 
 function showToast(message, showUndo = false) {
@@ -354,21 +335,10 @@ function renderHeaderAndControls() {
   filterOrder2Btn.innerHTML = `<span class="pill-dot" aria-hidden="true"></span><span>${escapeHtml(state.orders.order2.shipDate || 'Order 2')}</span>`;
   filterPfgBtn.innerHTML = `<span class="pill-dot" aria-hidden="true"></span><span>${escapeHtml(pfgDateText ? `${pfgLabel} · ${pfgDateText}` : pfgLabel)}</span>`;
 
-  clearOrder1Label.textContent = `Clear Order 1 (${state.orders.order1.shipDate || '1st'})`;
-  clearOrder2Label.textContent = `Clear Order 2 (${state.orders.order2.shipDate || '2nd'})`;
-  clearPfgLabel.textContent = `Clear ${pfgLabel} (${pfgDateText || 'Customer'})`;
-
   for (const pill of filterPillsEl.querySelectorAll('.pill')) {
     pill.classList.toggle('active', pill.dataset.filter === activeFilter);
   }
 
-  // Update legend tally preview once
-  if (!legendTallySample.hasChildNodes()) {
-    legendTallySample.classList.add('ink-tally');
-    legendTallySample.appendChild(createTallySvg(6));
-  }
-
-  updateUndoBtn();
   return { sp };
 }
 
@@ -2136,141 +2106,7 @@ themeSwitcherEl.addEventListener('click', (e) => {
 
 applyTheme(activeTheme);
 
-undoBtn.addEventListener('click', undo);
-
-legendBtn.addEventListener('click', () => {
-  const willShow = legendBar.hidden;
-  legendBar.hidden = !willShow;
-  legendBtn.setAttribute('aria-expanded', String(willShow));
-});
-
-// Dropdown helpers
-function closeDropdowns() {
-  clearMenu.hidden = true;
-  clearMenuBtn.setAttribute('aria-expanded', 'false');
-  moreMenu.hidden = true;
-  moreMenuBtn.setAttribute('aria-expanded', 'false');
-}
-
-clearMenuBtn.addEventListener('click', (e) => {
-  e.stopPropagation();
-  const willShow = clearMenu.hidden;
-  closeDropdowns();
-  clearMenu.hidden = !willShow;
-  clearMenuBtn.setAttribute('aria-expanded', String(willShow));
-});
-
-moreMenuBtn.addEventListener('click', (e) => {
-  e.stopPropagation();
-  const willShow = moreMenu.hidden;
-  closeDropdowns();
-  moreMenu.hidden = !willShow;
-  moreMenuBtn.setAttribute('aria-expanded', String(willShow));
-});
-
-document.addEventListener('click', (e) => {
-  if (!e.target.closest('.dropdown')) {
-    closeDropdowns();
-  }
-});
-
-// Clear Order (when an order ships)
-for (const btn of clearMenu.querySelectorAll('[data-clear-order]')) {
-  btn.addEventListener('click', () => {
-    const slot = btn.dataset.clearOrder;
-    closeDropdowns();
-    const label =
-      slot === 'order1'
-        ? `Order 1 (${state.orders.order1.shipDate || 'Orange'})`
-        : slot === 'order2'
-          ? `Order 2 (${state.orders.order2.shipDate || 'Green'})`
-          : `PFG (${state.orders.pfg.shipDate || 'Blue'})`;
-
-    let clearedCount = 0;
-    mutate(() => {
-      for (const cat of state.categories) {
-        for (const item of state.items[cat.id] || []) {
-          if (item.orderSlot === slot) {
-            item.orderSlot = null;
-            item.useStandardPallets = false;
-            item.useCaseCounts = false;
-            item.caseCounts = [];
-            item.completedTallies = 0;
-            item.completed = false;
-            // Preserve item.aheadTallies so working-ahead pallets carry forward!
-            clearedCount += 1;
-          }
-        }
-      }
-    }, clearedCount > 0 ? `Cleared ${clearedCount} item${clearedCount === 1 ? '' : 's'} from ${label}` : `No items assigned to ${label}`);
-  });
-}
-
-// Export JSON
-exportJsonBtn.addEventListener('click', () => {
-  closeDropdowns();
-  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  const stamp = new Date().toISOString().slice(0, 10);
-  a.href = url;
-  a.download = `order-board-${stamp}.json`;
-  a.click();
-  URL.revokeObjectURL(url);
-  showToast('Exported board backup JSON', false);
-});
-
-// Import JSON
-importJsonBtn.addEventListener('click', () => {
-  closeDropdowns();
-  importFileInput.value = '';
-  importFileInput.click();
-});
-
-importFileInput.addEventListener('change', async () => {
-  const file = importFileInput.files?.[0];
-  if (!file) return;
-  try {
-    const text = await file.text();
-    const parsed = JSON.parse(text);
-    if (!parsed || typeof parsed !== 'object' || !parsed.items) {
-      throw new Error('Invalid board file');
-    }
-    const base = createDefaultState();
-    const nextOrders = {
-      order1: { ...base.orders.order1, ...(parsed.orders?.order1 || {}) },
-      order2: { ...base.orders.order2, ...(parsed.orders?.order2 || {}) },
-      pfg: { ...base.orders.pfg, ...(parsed.orders?.pfg || {}) },
-    };
-    const nextCategories = Array.isArray(parsed.categories) && parsed.categories.length > 0
-      ? parsed.categories.map((c) => normalizeCategory(c))
-      : DEFAULT_CATEGORIES.map((c) => ({ ...c }));
-    const nextItems = {};
-    for (const cat of nextCategories) {
-      const list = Array.isArray(parsed.items[cat.id]) ? parsed.items[cat.id] : [];
-      nextItems[cat.id] = list.map((raw) => normalizeItem(raw, cat.id, cat.isPfg));
-    }
-    mutate(() => {
-      state = { version: 2, categories: nextCategories, orders: nextOrders, items: nextItems };
-    }, `Imported "${file.name}"`);
-  } catch {
-    showToast('Could not import file — invalid JSON format', false);
-  }
-});
-
-// Print
-printBoardBtn.addEventListener('click', () => {
-  closeDropdowns();
-  window.print();
-});
-
-// Reset to 12/4 photo sample
-resetSampleBtn.addEventListener('click', () => {
-  closeDropdowns();
-  mutate(() => {
-    state = createDefaultState();
-  }, 'Reset board to 12/4 whiteboard photo');
-});
+function closeDropdowns() {}
 
 // Keyboard shortcuts
 document.addEventListener('keydown', (e) => {
@@ -2279,7 +2115,6 @@ document.addEventListener('keydown', (e) => {
     e.preventDefault();
     undo();
   } else if (e.key === 'Escape') {
-    closeDropdowns();
     if (!popoverEl.hidden) closePopover();
   }
 });
