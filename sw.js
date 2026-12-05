@@ -1,11 +1,11 @@
-const CACHE_NAME = 'order-board-v14';
+const CACHE_NAME = 'order-board-v15';
 const CORE_ASSETS = [
   './',
   './index.html',
-  './styles.css?v=14',
-  './app.js?v=14',
-  './data.js?v=14',
-  './sync.js?v=14',
+  './styles.css?v=15',
+  './app.js?v=15',
+  './data.js?v=15',
+  './sync.js?v=15',
   './manifest.json',
   './icons/icon.svg',
   './icons/icon-192.png',

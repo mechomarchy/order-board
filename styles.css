@@ -121,70 +121,6 @@
   --danger: #f7768e;
 }
 
-[data-theme="catppuccin-latte"] {
-  --bg-canvas: #d7d8dc;
-  --bg-board: #e3e4e8;
-  --bg-card: #eff1f5;
-  --bg-elevated: #e6e9ef;
-  --bg-hover: #dce0e8;
-  --bg-row-hover: rgba(76, 79, 105, 0.045);
-  --bg-input: #ffffff;
-  --bg-popover: #f7f8fb;
-
-  --border-frame: #c8ccd6;
-  --border-card: #ccd0da;
-  --border-soft: rgba(76, 79, 105, 0.11);
-  --border-strong: rgba(76, 79, 105, 0.24);
-
-  --fg-primary: #4c4f69;
-  --fg-secondary: #5c5f77;
-  --fg-muted: #6c6f85;
-  --fg-faint: #8c8fa1;
-
-  /* Product bubble */
-  --product-bg: #e6e9ef;
-  --product-bg-hover: #dce0e8;
-  --product-border: #bcc0cc;
-  --product-fg: #3b3e54;
-
-  /* Freezer WIP bubble (Catppuccin Latte flamingo-pink/berry) */
-  --freezer-fg: #b8297b;
-  --freezer-bg: rgba(234, 118, 203, 0.16);
-  --freezer-bg-hover: rgba(234, 118, 203, 0.26);
-  --freezer-border: rgba(210, 74, 168, 0.45);
-
-  /* Orders */
-  --ink-orange: #c94420;
-  --ink-orange-bg: rgba(216, 78, 43, 0.12);
-  --ink-orange-border: rgba(216, 78, 43, 0.45);
-
-  --ink-green: #358a22;
-  --ink-green-bg: rgba(64, 160, 43, 0.12);
-  --ink-green-border: rgba(64, 160, 43, 0.45);
-
-  --ink-blue: #1e66f5;
-  --ink-blue-bg: rgba(30, 102, 245, 0.11);
-  --ink-blue-border: rgba(30, 102, 245, 0.42);
-
-  /* Tallies, check, ahead */
-  --ink-tally: #8839ef;
-  --ink-check: #179299;
-  --ink-check-bg: rgba(23, 146, 153, 0.13);
-  --ink-check-border: rgba(23, 146, 153, 0.48);
-
-  --ink-ahead: #b8700e;
-  --ink-ahead-bg: rgba(223, 142, 29, 0.15);
-  --ink-ahead-border: rgba(223, 142, 29, 0.5);
-
-  --accent: #1e66f5;
-  --accent-contrast: #eff1f5;
-  --danger: #d20f39;
-
-  --shadow-board: 0 14px 36px rgba(76, 79, 105, 0.12), 0 2px 6px rgba(76, 79, 105, 0.06);
-  --shadow-pop: 0 18px 40px rgba(76, 79, 105, 0.18), 0 4px 12px rgba(76, 79, 105, 0.08);
-  --shadow-card: 0 2px 10px rgba(76, 79, 105, 0.06);
-}
-
 [data-theme="white"] {
   --bg-canvas: #e8e8e8;
   --bg-board: #f5f5f5;
@@ -304,7 +240,7 @@ button, input {
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 7px 9px;
+  gap: 6px 7px;
   margin-bottom: 10px;
 }
 
@@ -313,17 +249,17 @@ button, input {
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 7px;
+  gap: 6px;
 }
 
 .order-chip {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
   background: var(--bg-card);
   border: 1px solid var(--border-card);
   border-radius: 999px;
-  padding: 3px 5px 3px 6px;
+  padding: 2px 4px 2px 5px;
   cursor: pointer;
   transition: border-color 0.14s ease, box-shadow 0.14s ease, background 0.14s ease;
 }
@@ -401,11 +337,11 @@ button, input {
 }
 
 .chip-input.chip-date {
-  width: 52px;
+  width: 48px;
 }
 
 .chip-input.chip-po {
-  width: 56px;
+  width: 52px;
 }
 
 .chip-input:hover {
@@ -483,9 +419,9 @@ button, input {
   border: none;
   background: transparent;
   color: var(--fg-muted);
-  font-size: 0.76rem;
+  font-size: 0.74rem;
   font-weight: 700;
-  padding: 5px 10px;
+  padding: 4px 8px;
   border-radius: 999px;
   cursor: pointer;
   display: inline-flex;

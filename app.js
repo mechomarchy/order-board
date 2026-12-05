@@ -8,21 +8,20 @@ import {
   normalizeState,
   saveState,
   uid,
-} from './data.js?v=14';
+} from './data.js?v=15';
 import {
   BoardSyncManager,
   DEFAULT_BOARD_ID,
   DEFAULT_FIREBASE_URL,
-} from './sync.js?v=14';
+} from './sync.js?v=15';
 
 // ---------- Application State ----------
 const THEME_STORAGE_KEY = 'bakery-order-board:theme';
 const EDIT_UNLOCKED_KEY = 'bakery-order-board:edit-unlocked:v1';
-const VALID_THEMES = ['tokyo-night', 'nord', 'catppuccin-latte', 'white'];
+const VALID_THEMES = ['tokyo-night', 'nord', 'white'];
 const THEME_META_COLORS = {
   'tokyo-night': '#13141c',
   nord: '#222730',
-  'catppuccin-latte': '#e3e4e8',
   white: '#f5f5f5',
 };
 
@@ -145,7 +144,7 @@ function applyEditLockUI() {
 
   if (lockPillBtn && lockIconEl && lockLabelEl) {
     lockPillBtn.classList.toggle('is-unlocked', isEditUnlocked);
-    lockLabelEl.textContent = isEditUnlocked ? 'Editing' : 'View only';
+    lockLabelEl.textContent = isEditUnlocked ? 'Edit' : 'View';
     lockPillBtn.title = isEditUnlocked
       ? 'Editing unlocked — click to lock or change PIN'
       : 'Read-only mode — click to unlock editing';
