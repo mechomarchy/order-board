@@ -315,12 +315,20 @@ button, input {
 .order-chip {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 5px;
   background: var(--bg-card);
   border: 1px solid var(--border-card);
   border-radius: 999px;
-  padding: 3px 4px 3px 4px;
-  transition: border-color 0.14s ease, box-shadow 0.14s ease;
+  padding: 3px 5px 3px 6px;
+  cursor: pointer;
+  transition: border-color 0.14s ease, box-shadow 0.14s ease, background 0.14s ease;
+}
+
+.chip-pfg-label {
+  font-size: 0.76rem;
+  font-weight: 800;
+  padding-left: 4px;
+  user-select: none;
 }
 
 .order-chip.chip-orange { border-color: var(--ink-orange-border); }

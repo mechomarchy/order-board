@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=7" />
+  <link rel="stylesheet" href="./styles.css?v=8" />
 </head>
 <body>
   <div class="app-shell">
@@ -31,11 +31,7 @@
       <!-- Unified Compact Order Chips (Inline Ship Date, PO #, Filter, & Safe Clear) -->
       <div class="order-chips" aria-label="Weekly orders">
         <!-- Order 1 (Orange) -->
-        <div class="order-chip chip-orange" id="orderChip1">
-          <button type="button" class="order-chip-filter ink-orange" data-order-filter="order1" title="Filter to Order 1">
-            <span class="pill-dot" aria-hidden="true"></span>
-            <span class="chip-count" id="order1Summary">0/0</span>
-          </button>
+        <div class="order-chip chip-orange" id="orderChip1" data-order-filter="order1" title="Click chip to filter to Order 1">
           <input
             type="text"
             class="chip-input chip-date ink-orange"
@@ -61,11 +57,7 @@
         </div>
 
         <!-- Order 2 (Green) -->
-        <div class="order-chip chip-green" id="orderChip2">
-          <button type="button" class="order-chip-filter ink-green" data-order-filter="order2" title="Filter to Order 2">
-            <span class="pill-dot" aria-hidden="true"></span>
-            <span class="chip-count" id="order2Summary">0/0</span>
-          </button>
+        <div class="order-chip chip-green" id="orderChip2" data-order-filter="order2" title="Click chip to filter to Order 2">
           <input
             type="text"
             class="chip-input chip-date ink-green"
@@ -91,11 +83,17 @@
         </div>
 
         <!-- PFG / Separate Customer (Blue) -->
-        <div class="order-chip chip-blue" id="orderChipPfg">
-          <button type="button" class="order-chip-filter ink-blue" data-order-filter="pfg" id="filterPfg" title="Filter to PFG">
-            <span class="pill-dot" aria-hidden="true"></span>
-            <span id="pfgChipText">PFG</span>
-          </button>
+        <div class="order-chip chip-blue" id="orderChipPfg" data-order-filter="pfg" title="Click chip to filter to PFG">
+          <span class="chip-pfg-label ink-blue" id="pfgChipLabel">PFG</span>
+          <input
+            type="text"
+            class="chip-input chip-date ink-blue"
+            id="pfgShip"
+            aria-label="PFG Ship Date"
+            placeholder="Date"
+            autocomplete="off"
+            spellcheck="false"
+          />
           <button type="button" class="chip-clear-btn" data-clear-order="pfg" title="Clear PFG pallet numbers for a new week" aria-label="Clear PFG pallet numbers">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>
           </button>
@@ -147,6 +145,6 @@
   <!-- Subtle Toast Notification -->
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-  <script type="module" src="./app.js?v=7"></script>
+  <script type="module" src="./app.js?v=8"></script>
 </body>
 </html>

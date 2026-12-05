@@ -6,7 +6,7 @@ import {
   normalizeItem,
   saveState,
   uid,
-} from './data.js?v=7';
+} from './data.js?v=8';
 
 // ---------- Application State ----------
 const THEME_STORAGE_KEY = 'bakery-order-board:theme';
@@ -41,14 +41,13 @@ const order1ShipInput = document.getElementById('order1Ship');
 const order1PoInput = document.getElementById('order1Po');
 const order2ShipInput = document.getElementById('order2Ship');
 const order2PoInput = document.getElementById('order2Po');
-const order1SummaryEl = document.getElementById('order1Summary');
-const order2SummaryEl = document.getElementById('order2Summary');
+const pfgShipInput = document.getElementById('pfgShip');
 
 const filterPillsEl = document.getElementById('filterPills');
 const orderChip1El = document.getElementById('orderChip1');
 const orderChip2El = document.getElementById('orderChip2');
 const orderChipPfgEl = document.getElementById('orderChipPfg');
-const pfgChipTextEl = document.getElementById('pfgChipText');
+const pfgChipLabelEl = document.getElementById('pfgChipLabel');
 const themeSwitcherEl = document.getElementById('themeSwitcher');
 const themeColorMeta = document.getElementById('themeColorMeta');
 const installAppBtn = document.getElementById('installAppBtn');
@@ -319,20 +318,14 @@ function renderHeaderAndControls() {
     order2PoInput.value = state.orders.order2.poNumber;
   }
 
-  const s1 = computeOrderStats('order1');
-  const s2 = computeOrderStats('order2');
-  const sp = computeOrderStats('pfg');
-
-  order1SummaryEl.textContent = s1.total ? `${s1.done}/${s1.total}` : '0';
-  order2SummaryEl.textContent = s2.total ? `${s2.done}/${s2.total}` : '0';
-
   const pfgCat = state.categories.find((c) => c.isPfg);
   const pfgLabel = pfgCat ? pfgCat.title : 'PFG';
-  const pfgDateText = pfgCat?.shipDate || state.orders.pfg.shipDate;
-  const pfgCountStr = sp.total ? ` · ${sp.done}/${sp.total}` : '';
-  pfgChipTextEl.textContent = pfgDateText
-    ? `${pfgLabel} ${pfgDateText}${pfgCountStr}`
-    : `${pfgLabel}${pfgCountStr}`;
+  const pfgDateText = pfgCat?.shipDate ?? state.orders.pfg.shipDate;
+
+  pfgChipLabelEl.textContent = pfgLabel;
+  if (document.activeElement !== pfgShipInput) {
+    pfgShipInput.value = pfgDateText || '';
+  }
 
   for (const pill of filterPillsEl.querySelectorAll('.pill')) {
     pill.classList.toggle('active', pill.dataset.filter === activeFilter);
@@ -340,8 +333,6 @@ function renderHeaderAndControls() {
   orderChip1El.classList.toggle('is-active', activeFilter === 'order1');
   orderChip2El.classList.toggle('is-active', activeFilter === 'order2');
   orderChipPfgEl.classList.toggle('is-active', activeFilter === 'pfg');
-
-  return { sp };
 }
 
 function renderCategory(cat) {
@@ -2078,6 +2069,26 @@ bindHeaderInput(order1PoInput, 'order1', 'poNumber');
 bindHeaderInput(order2ShipInput, 'order2', 'shipDate');
 bindHeaderInput(order2PoInput, 'order2', 'poNumber');
 
+{
+  let beforePfg = '';
+  pfgShipInput.addEventListener('focus', () => {
+    beforePfg = pfgShipInput.value;
+  });
+  pfgShipInput.addEventListener('change', () => {
+    const val = pfgShipInput.value.trim();
+    if (val !== beforePfg) {
+      mutate(() => {
+        state.orders.pfg.shipDate = val;
+        const pfgCat = state.categories.find((c) => c.isPfg);
+        if (pfgCat) pfgCat.shipDate = val;
+      });
+    }
+  });
+  pfgShipInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') pfgShipInput.blur();
+  });
+}
+
 filterPillsEl.addEventListener('click', (e) => {
   const btn = e.target.closest('.pill');
   if (!btn) return;
@@ -2085,9 +2096,10 @@ filterPillsEl.addEventListener('click', (e) => {
   render();
 });
 
-for (const btn of document.querySelectorAll('[data-order-filter]')) {
-  btn.addEventListener('click', () => {
-    const slot = btn.dataset.orderFilter;
+for (const chip of document.querySelectorAll('[data-order-filter]')) {
+  chip.addEventListener('click', (e) => {
+    if (e.target.closest('input, button')) return;
+    const slot = chip.dataset.orderFilter;
     activeFilter = activeFilter === slot ? 'all' : slot;
     render();
   });
