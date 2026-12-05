@@ -324,11 +324,21 @@ button, input {
   transition: border-color 0.14s ease, box-shadow 0.14s ease, background 0.14s ease;
 }
 
-.chip-pfg-label {
+.chip-label-btn {
+  border: none;
+  background: transparent;
   font-size: 0.76rem;
   font-weight: 800;
-  padding-left: 4px;
+  letter-spacing: 0.02em;
+  padding: 4px 6px 4px 7px;
+  border-radius: 999px;
+  cursor: pointer;
   user-select: none;
+  transition: background 0.12s ease;
+}
+
+.chip-label-btn:hover {
+  background: var(--bg-elevated);
 }
 
 .order-chip.chip-orange { border-color: var(--ink-orange-border); }

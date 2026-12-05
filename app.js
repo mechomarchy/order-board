@@ -6,7 +6,7 @@ import {
   normalizeItem,
   saveState,
   uid,
-} from './data.js?v=8';
+} from './data.js?v=9';
 
 // ---------- Application State ----------
 const THEME_STORAGE_KEY = 'bakery-order-board:theme';
@@ -1206,12 +1206,12 @@ function openItemPopover(catId, itemId, anchorEl) {
       : `
         <div class="segment-group">
           <button type="button" class="seg-btn ${draft.orderSlot === 'order1' ? 'active-orange' : ''}" data-slot="order1">
-            <span>Order 1</span>
-            <small>${escapeHtml(state.orders.order1.shipDate || '1st')}${state.orders.order1.poNumber ? ' · ' + escapeHtml(state.orders.order1.poNumber) : ''}</small>
+            <span>WED</span>
+            <small>${escapeHtml(state.orders.order1.shipDate || 'Wed')}${state.orders.order1.poNumber ? ' · ' + escapeHtml(state.orders.order1.poNumber) : ''}</small>
           </button>
           <button type="button" class="seg-btn ${draft.orderSlot === 'order2' ? 'active-green' : ''}" data-slot="order2">
-            <span>Order 2</span>
-            <small>${escapeHtml(state.orders.order2.shipDate || '2nd')}${state.orders.order2.poNumber ? ' · ' + escapeHtml(state.orders.order2.poNumber) : ''}</small>
+            <span>THURS</span>
+            <small>${escapeHtml(state.orders.order2.shipDate || 'Thurs')}${state.orders.order2.poNumber ? ' · ' + escapeHtml(state.orders.order2.poNumber) : ''}</small>
           </button>
           <button type="button" class="seg-btn ${!draft.orderSlot ? 'active-none' : ''}" data-slot="">
             <span>No Order</span>
@@ -2096,6 +2096,15 @@ filterPillsEl.addEventListener('click', (e) => {
   render();
 });
 
+for (const btn of document.querySelectorAll('[data-filter-btn]')) {
+  btn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const slot = btn.dataset.filterBtn;
+    activeFilter = activeFilter === slot ? 'all' : slot;
+    render();
+  });
+}
+
 for (const chip of document.querySelectorAll('[data-order-filter]')) {
   chip.addEventListener('click', (e) => {
     if (e.target.closest('input, button')) return;
@@ -2112,9 +2121,9 @@ function openClearOrderPopover(slot, anchorEl) {
   const pfgCat = state.categories.find((c) => c.isPfg);
   const orderTitle =
     slot === 'order1'
-      ? `Order 1 (${state.orders.order1.shipDate || 'Orange'}${state.orders.order1.poNumber ? ' · PO ' + state.orders.order1.poNumber : ''})`
+      ? `WED (${state.orders.order1.shipDate || 'Order 1'}${state.orders.order1.poNumber ? ' · PO ' + state.orders.order1.poNumber : ''})`
       : slot === 'order2'
-        ? `Order 2 (${state.orders.order2.shipDate || 'Green'}${state.orders.order2.poNumber ? ' · PO ' + state.orders.order2.poNumber : ''})`
+        ? `THURS (${state.orders.order2.shipDate || 'Order 2'}${state.orders.order2.poNumber ? ' · PO ' + state.orders.order2.poNumber : ''})`
         : `${pfgCat?.title || 'PFG'}${pfgCat?.shipDate || state.orders.pfg.shipDate ? ' (' + (pfgCat?.shipDate || state.orders.pfg.shipDate) + ')' : ''}`;
 
   let matchingItems = 0;

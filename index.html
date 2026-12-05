@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=8" />
+  <link rel="stylesheet" href="./styles.css?v=9" />
 </head>
 <body>
   <div class="app-shell">
@@ -30,13 +30,14 @@
 
       <!-- Unified Compact Order Chips (Inline Ship Date, PO #, Filter, & Safe Clear) -->
       <div class="order-chips" aria-label="Weekly orders">
-        <!-- Order 1 (Orange) -->
-        <div class="order-chip chip-orange" id="orderChip1" data-order-filter="order1" title="Click chip to filter to Order 1">
+        <!-- Order 1 / WED (Orange) -->
+        <div class="order-chip chip-orange" id="orderChip1" data-order-filter="order1" title="Click WED to filter to Wednesday's order">
+          <button type="button" class="chip-label-btn ink-orange" data-filter-btn="order1" title="Highlight Wednesday's order">WED</button>
           <input
             type="text"
             class="chip-input chip-date ink-orange"
             id="order1Ship"
-            aria-label="Order 1 Ship Date"
+            aria-label="Wednesday Ship Date"
             placeholder="Ship"
             autocomplete="off"
             spellcheck="false"
@@ -46,23 +47,24 @@
             type="text"
             class="chip-input chip-po ink-orange"
             id="order1Po"
-            aria-label="Order 1 PO Number"
+            aria-label="Wednesday PO Number"
             placeholder="PO #"
             autocomplete="off"
             spellcheck="false"
           />
-          <button type="button" class="chip-clear-btn" data-clear-order="order1" title="Clear Order 1 pallet numbers for a new week" aria-label="Clear Order 1 pallet numbers">
+          <button type="button" class="chip-clear-btn" data-clear-order="order1" title="Clear WED pallet numbers for a new week" aria-label="Clear WED pallet numbers">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>
           </button>
         </div>
 
-        <!-- Order 2 (Green) -->
-        <div class="order-chip chip-green" id="orderChip2" data-order-filter="order2" title="Click chip to filter to Order 2">
+        <!-- Order 2 / THURS (Green) -->
+        <div class="order-chip chip-green" id="orderChip2" data-order-filter="order2" title="Click THURS to filter to Thursday's order">
+          <button type="button" class="chip-label-btn ink-green" data-filter-btn="order2" title="Highlight Thursday's order">THURS</button>
           <input
             type="text"
             class="chip-input chip-date ink-green"
             id="order2Ship"
-            aria-label="Order 2 Ship Date"
+            aria-label="Thursday Ship Date"
             placeholder="Ship"
             autocomplete="off"
             spellcheck="false"
@@ -72,19 +74,19 @@
             type="text"
             class="chip-input chip-po ink-green"
             id="order2Po"
-            aria-label="Order 2 PO Number"
+            aria-label="Thursday PO Number"
             placeholder="PO #"
             autocomplete="off"
             spellcheck="false"
           />
-          <button type="button" class="chip-clear-btn" data-clear-order="order2" title="Clear Order 2 pallet numbers for a new week" aria-label="Clear Order 2 pallet numbers">
+          <button type="button" class="chip-clear-btn" data-clear-order="order2" title="Clear THURS pallet numbers for a new week" aria-label="Clear THURS pallet numbers">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>
           </button>
         </div>
 
         <!-- PFG / Separate Customer (Blue) -->
-        <div class="order-chip chip-blue" id="orderChipPfg" data-order-filter="pfg" title="Click chip to filter to PFG">
-          <span class="chip-pfg-label ink-blue" id="pfgChipLabel">PFG</span>
+        <div class="order-chip chip-blue" id="orderChipPfg" data-order-filter="pfg" title="Click PFG to filter to PFG's order">
+          <button type="button" class="chip-label-btn ink-blue" id="pfgChipLabel" data-filter-btn="pfg" title="Highlight PFG order">PFG</button>
           <input
             type="text"
             class="chip-input chip-date ink-blue"
@@ -145,6 +147,6 @@
   <!-- Subtle Toast Notification -->
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-  <script type="module" src="./app.js?v=8"></script>
+  <script type="module" src="./app.js?v=9"></script>
 </body>
 </html>
