@@ -6,7 +6,7 @@ import {
   normalizeItem,
   saveState,
   uid,
-} from './data.js?v=10';
+} from './data.js?v=11';
 
 // ---------- Application State ----------
 const THEME_STORAGE_KEY = 'bakery-order-board:theme';
@@ -677,38 +677,28 @@ function renderItemRow(cat, item, index) {
       const stdDone = item.completedTallies >= item.standardPallets;
 
       if (item.standardPallets === 1) {
-        if (item.aheadTallies > 0 && stdDone) {
-          // Working ahead: lock ✓ until ahead pallets are stepped back to 0
-          const stdCheckBadge = document.createElement('span');
-          stdCheckBadge.className = 'check-badge is-checked';
-          stdCheckBadge.title = 'Complete (step working-ahead pallets to 0 first to uncheck)';
-          stdCheckBadge.setAttribute('aria-label', 'Standard pallet complete');
-          stdCheckBadge.appendChild(createCheckSvg());
-          marks.appendChild(stdCheckBadge);
-        } else {
-          const singleCheckBtn = document.createElement('button');
-          singleCheckBtn.type = 'button';
-          singleCheckBtn.className = `check-btn ${stdDone ? 'is-checked' : 'is-unchecked'}`;
-          singleCheckBtn.title = stdDone
-            ? '1 pallet complete (click to uncheck)'
-            : 'Mark 1 pallet complete';
-          singleCheckBtn.setAttribute('aria-pressed', String(stdDone));
-          singleCheckBtn.appendChild(createCheckSvg());
-          singleCheckBtn.addEventListener('click', () => {
-            mutate(() => {
-              const target = getItem(cat.id, item.id);
-              if (!target) return;
-              if (target.completedTallies >= 1) {
-                target.completedTallies = 0;
-                target.completed = false;
-              } else {
-                target.completedTallies = 1;
-                target.completed = true;
-              }
-            });
+        const singleCheckBtn = document.createElement('button');
+        singleCheckBtn.type = 'button';
+        singleCheckBtn.className = `check-btn ${stdDone ? 'is-checked' : 'is-unchecked'}`;
+        singleCheckBtn.title = stdDone
+          ? '1 pallet complete (click to uncheck)'
+          : 'Mark 1 pallet complete';
+        singleCheckBtn.setAttribute('aria-pressed', String(stdDone));
+        singleCheckBtn.appendChild(createCheckSvg());
+        singleCheckBtn.addEventListener('click', () => {
+          mutate(() => {
+            const target = getItem(cat.id, item.id);
+            if (!target) return;
+            if (target.completedTallies >= 1) {
+              target.completedTallies = 0;
+              target.completed = false;
+            } else {
+              target.completedTallies = 1;
+              target.completed = true;
+            }
           });
-          marks.appendChild(singleCheckBtn);
-        }
+        });
+        marks.appendChild(singleCheckBtn);
       } else {
         const tallyWrap = document.createElement('div');
         tallyWrap.className = 'tally-group-wrap';
@@ -1272,7 +1262,7 @@ function openItemPopover(catId, itemId, anchorEl) {
                     ? `
                 <div>
                   <span class="pop-label">Completion</span>
-                  <button type="button" class="chip-toggle ${draft.completedTallies >= 1 ? 'active-blue' : ''}" data-toggle-single-std ${draft.aheadTallies > 0 && draft.completedTallies >= 1 ? 'disabled' : ''}>
+                  <button type="button" class="chip-toggle ${draft.completedTallies >= 1 ? 'active-blue' : ''}" data-toggle-single-std>
                     ${draft.completedTallies >= 1 ? '✓ 1 pallet complete' : 'Mark 1 pallet complete (✓)'}
                   </button>
                 </div>
@@ -1427,7 +1417,6 @@ function openItemPopover(catId, itemId, anchorEl) {
     if (singleStdBtn) {
       singleStdBtn.addEventListener('click', () => {
         if (draft.completedTallies >= 1) {
-          if (draft.aheadTallies > 0) return;
           draft.completedTallies = 0;
           draft.completed = false;
         } else {
