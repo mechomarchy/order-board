@@ -121,63 +121,122 @@
   --danger: #ea6962;
 }
 
-[data-theme="miasma"] {
-  --bg-canvas: #121212;
-  --bg-board: #191919;
-  --bg-card: #222222;
-  --bg-elevated: #2c2c2a;
-  --bg-hover: #383834;
-  --bg-input: #171716;
-  --bg-popover: #20201e;
+[data-theme="nord"] {
+  --bg-canvas: #191c23;
+  --bg-board: #222730;
+  --bg-card: #2e3440;
+  --bg-elevated: #3b4252;
+  --bg-hover: #434c5e;
+  --bg-input: #232832;
+  --bg-popover: #2a303c;
 
-  --border-frame: #343430;
-  --border-card: #383832;
-  --border-soft: rgba(194, 194, 176, 0.11);
-  --border-strong: rgba(194, 194, 176, 0.24);
+  --border-frame: #3d4555;
+  --border-card: #434c5e;
+  --border-soft: rgba(216, 222, 233, 0.11);
+  --border-strong: rgba(216, 222, 233, 0.24);
 
-  --fg-primary: #d8d8c6;
-  --fg-secondary: #c2c2b0;
-  --fg-muted: #939386;
-  --fg-faint: #66665c;
+  --fg-primary: #eceff4;
+  --fg-secondary: #d8dee9;
+  --fg-muted: #adb5c4;
+  --fg-faint: #6f7a8f;
 
   /* Product bubble */
-  --product-bg: #2d2d29;
-  --product-bg-hover: #383832;
-  --product-border: #4d4c42;
-  --product-fg: #e2e2cf;
+  --product-bg: #373f4e;
+  --product-bg-hover: #414a5c;
+  --product-border: #4f596e;
+  --product-fg: #eceff4;
 
-  /* Freezer WIP bubble (warm rust/copper) */
-  --freezer-fg: #d9915b;
-  --freezer-bg: rgba(187, 119, 68, 0.17);
-  --freezer-bg-hover: rgba(187, 119, 68, 0.28);
-  --freezer-border: rgba(187, 119, 68, 0.5);
+  /* Freezer WIP bubble (Nord Aurora berry-red) */
+  --freezer-fg: #db828b;
+  --freezer-bg: rgba(191, 97, 106, 0.16);
+  --freezer-bg-hover: rgba(191, 97, 106, 0.26);
+  --freezer-border: rgba(191, 97, 106, 0.48);
 
   /* Orders */
-  --ink-orange: #dbb664;
-  --ink-orange-bg: rgba(201, 165, 84, 0.15);
-  --ink-orange-border: rgba(201, 165, 84, 0.48);
+  --ink-orange: #e0a387;
+  --ink-orange-bg: rgba(213, 150, 122, 0.16);
+  --ink-orange-border: rgba(213, 150, 122, 0.5);
 
-  --ink-green: #88b384;
-  --ink-green-bg: rgba(95, 135, 95, 0.2);
-  --ink-green-border: rgba(136, 179, 132, 0.5);
+  --ink-green: #b0cc97;
+  --ink-green-bg: rgba(163, 190, 140, 0.15);
+  --ink-green-border: rgba(163, 190, 140, 0.48);
 
-  --ink-blue: #a8b671;
-  --ink-blue-bg: rgba(120, 130, 75, 0.22);
-  --ink-blue-border: rgba(168, 182, 113, 0.5);
+  --ink-blue: #88c0d0;
+  --ink-blue-bg: rgba(136, 192, 208, 0.15);
+  --ink-blue-border: rgba(136, 192, 208, 0.48);
 
   /* Tallies, check, ahead */
-  --ink-tally: #d4b996;
-  --ink-check: #8db88d;
-  --ink-check-bg: rgba(136, 179, 132, 0.18);
-  --ink-check-border: rgba(136, 179, 132, 0.52);
+  --ink-tally: #c69fbf;
+  --ink-check: #8fbcbb;
+  --ink-check-bg: rgba(143, 188, 187, 0.17);
+  --ink-check-border: rgba(143, 188, 187, 0.5);
 
-  --ink-ahead: #c9a554;
-  --ink-ahead-bg: rgba(201, 165, 84, 0.16);
-  --ink-ahead-border: rgba(201, 165, 84, 0.48);
+  --ink-ahead: #ebcb8b;
+  --ink-ahead-bg: rgba(235, 203, 139, 0.15);
+  --ink-ahead-border: rgba(235, 203, 139, 0.48);
 
-  --accent: #9da868;
-  --accent-contrast: #121212;
-  --danger: #cc7a62;
+  --accent: #81a1c1;
+  --accent-contrast: #191c23;
+  --danger: #bf616a;
+}
+
+[data-theme="jade-horse"] {
+  --bg-canvas: #0a1713;
+  --bg-board: #0f1e19;
+  --bg-card: #142620;
+  --bg-elevated: #203b31;
+  --bg-hover: #2b5147;
+  --bg-input: #0e1d18;
+  --bg-popover: #162a23;
+
+  --border-frame: #254338;
+  --border-card: #284a3f;
+  --border-soft: rgba(223, 237, 229, 0.11);
+  --border-strong: rgba(223, 237, 229, 0.24);
+
+  --fg-primary: #f0faf4;
+  --fg-secondary: #dfede5;
+  --fg-muted: #9ec0b0;
+  --fg-faint: #64887b;
+
+  /* Product bubble */
+  --product-bg: #1d362d;
+  --product-bg-hover: #26473b;
+  --product-border: #346052;
+  --product-fg: #f0faf4;
+
+  /* Freezer WIP bubble (Jade blossom rose) */
+  --freezer-fg: #e6a6aa;
+  --freezer-bg: rgba(216, 141, 145, 0.16);
+  --freezer-bg-hover: rgba(216, 141, 145, 0.26);
+  --freezer-border: rgba(216, 141, 145, 0.46);
+
+  /* Orders */
+  --ink-orange: #ddb596;
+  --ink-orange-bg: rgba(210, 171, 141, 0.16);
+  --ink-orange-border: rgba(210, 171, 141, 0.48);
+
+  --ink-green: #a7dfc5;
+  --ink-green-bg: rgba(139, 203, 177, 0.16);
+  --ink-green-border: rgba(139, 203, 177, 0.5);
+
+  --ink-blue: #b0cde3;
+  --ink-blue-bg: rgba(150, 183, 208, 0.16);
+  --ink-blue-border: rgba(150, 183, 208, 0.48);
+
+  /* Tallies, check, ahead */
+  --ink-tally: #cfbce0;
+  --ink-check: #a2dcda;
+  --ink-check-bg: rgba(134, 199, 197, 0.17);
+  --ink-check-border: rgba(134, 199, 197, 0.5);
+
+  --ink-ahead: #dce1ac;
+  --ink-ahead-bg: rgba(197, 204, 145, 0.16);
+  --ink-ahead-border: rgba(197, 204, 145, 0.48);
+
+  --accent: #8bcbb1;
+  --accent-contrast: #0a1713;
+  --danger: #e6a6aa;
 }
 
 [data-theme="tokyo-night"] {
@@ -365,6 +424,70 @@
   --shadow-board: 0 14px 36px rgba(15, 23, 42, 0.1), 0 2px 6px rgba(15, 23, 42, 0.06);
   --shadow-pop: 0 18px 40px rgba(15, 23, 42, 0.16), 0 4px 12px rgba(15, 23, 42, 0.08);
   --shadow-card: 0 2px 10px rgba(15, 23, 42, 0.05);
+}
+
+[data-theme="catppuccin-latte"] {
+  --bg-canvas: #d7d8dc;
+  --bg-board: #e3e4e8;
+  --bg-card: #eff1f5;
+  --bg-elevated: #e6e9ef;
+  --bg-hover: #dce0e8;
+  --bg-row-hover: rgba(76, 79, 105, 0.045);
+  --bg-input: #ffffff;
+  --bg-popover: #f7f8fb;
+
+  --border-frame: #c8ccd6;
+  --border-card: #ccd0da;
+  --border-soft: rgba(76, 79, 105, 0.11);
+  --border-strong: rgba(76, 79, 105, 0.24);
+
+  --fg-primary: #4c4f69;
+  --fg-secondary: #5c5f77;
+  --fg-muted: #6c6f85;
+  --fg-faint: #8c8fa1;
+
+  /* Product bubble */
+  --product-bg: #e6e9ef;
+  --product-bg-hover: #dce0e8;
+  --product-border: #bcc0cc;
+  --product-fg: #3b3e54;
+
+  /* Freezer WIP bubble (Catppuccin Latte flamingo-pink/berry) */
+  --freezer-fg: #b8297b;
+  --freezer-bg: rgba(234, 118, 203, 0.16);
+  --freezer-bg-hover: rgba(234, 118, 203, 0.26);
+  --freezer-border: rgba(210, 74, 168, 0.45);
+
+  /* Orders */
+  --ink-orange: #c94420;
+  --ink-orange-bg: rgba(216, 78, 43, 0.12);
+  --ink-orange-border: rgba(216, 78, 43, 0.45);
+
+  --ink-green: #358a22;
+  --ink-green-bg: rgba(64, 160, 43, 0.12);
+  --ink-green-border: rgba(64, 160, 43, 0.45);
+
+  --ink-blue: #1e66f5;
+  --ink-blue-bg: rgba(30, 102, 245, 0.11);
+  --ink-blue-border: rgba(30, 102, 245, 0.42);
+
+  /* Tallies, check, ahead */
+  --ink-tally: #8839ef;
+  --ink-check: #179299;
+  --ink-check-bg: rgba(23, 146, 153, 0.13);
+  --ink-check-border: rgba(23, 146, 153, 0.48);
+
+  --ink-ahead: #b8700e;
+  --ink-ahead-bg: rgba(223, 142, 29, 0.15);
+  --ink-ahead-border: rgba(223, 142, 29, 0.5);
+
+  --accent: #1e66f5;
+  --accent-contrast: #eff1f5;
+  --danger: #d20f39;
+
+  --shadow-board: 0 14px 36px rgba(76, 79, 105, 0.12), 0 2px 6px rgba(76, 79, 105, 0.06);
+  --shadow-pop: 0 18px 40px rgba(76, 79, 105, 0.18), 0 4px 12px rgba(76, 79, 105, 0.08);
+  --shadow-card: 0 2px 10px rgba(76, 79, 105, 0.06);
 }
 
 /* ==========================================================================
