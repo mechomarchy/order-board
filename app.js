@@ -11,6 +11,14 @@ import {
 // ---------- Application State ----------
 const THEME_STORAGE_KEY = 'bakery-order-board:theme';
 const VALID_THEMES = ['everforest', 'gruvbox', 'miasma', 'tokyo-night', 'flexoki-light', 'lupine'];
+const THEME_META_COLORS = {
+  everforest: '#21272c',
+  gruvbox: '#1e1e1e',
+  miasma: '#191919',
+  'tokyo-night': '#13141c',
+  'flexoki-light': '#f2efe4',
+  lupine: '#ececec',
+};
 
 let state = loadState();
 let activeFilter = 'all'; // 'all' | 'order1' | 'order2' | 'pfg' | 'open'
@@ -43,6 +51,8 @@ const filterOrder1Btn = document.getElementById('filterOrder1');
 const filterOrder2Btn = document.getElementById('filterOrder2');
 const filterPfgBtn = document.getElementById('filterPfg');
 const themeSwitcherEl = document.getElementById('themeSwitcher');
+const themeColorMeta = document.getElementById('themeColorMeta');
+const installAppBtn = document.getElementById('installAppBtn');
 
 const undoBtn = document.getElementById('undoBtn');
 const legendBtn = document.getElementById('legendBtn');
@@ -2107,6 +2117,9 @@ function applyTheme(themeName) {
   if (!VALID_THEMES.includes(themeName)) return;
   activeTheme = themeName;
   document.documentElement.setAttribute('data-theme', themeName);
+  if (themeColorMeta && THEME_META_COLORS[themeName]) {
+    themeColorMeta.setAttribute('content', THEME_META_COLORS[themeName]);
+  }
   try {
     localStorage.setItem(THEME_STORAGE_KEY, themeName);
   } catch {}
@@ -2281,6 +2294,41 @@ function escapeHtml(str) {
 
 function escapeAttr(str) {
   return escapeHtml(str).replace(/'/g, '&#39;');
+}
+
+// ---------- PWA Service Worker & Install Prompt ----------
+let deferredInstallPrompt = null;
+
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  if (installAppBtn) installAppBtn.hidden = false;
+});
+
+window.addEventListener('appinstalled', () => {
+  deferredInstallPrompt = null;
+  if (installAppBtn) installAppBtn.hidden = true;
+  showToast('Order Board installed!', false);
+});
+
+if (installAppBtn) {
+  installAppBtn.addEventListener('click', async () => {
+    if (!deferredInstallPrompt) return;
+    deferredInstallPrompt.prompt();
+    const choice = await deferredInstallPrompt.userChoice;
+    deferredInstallPrompt = null;
+    if (choice.outcome === 'accepted') {
+      installAppBtn.hidden = true;
+    }
+  });
+}
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch((err) => {
+      console.warn('Service worker registration failed:', err);
+    });
+  });
 }
 
 // ---------- Initial Render ----------

@@ -1,0 +1,39 @@
+{
+  "id": "./",
+  "name": "Order Board — Inventory & Pallets",
+  "short_name": "Order Board",
+  "description": "Digital bakery order & freezer inventory whiteboard with color-coded orders, pallet tallies, working-ahead tracking, and desktop themes.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#181d20",
+  "theme_color": "#21272c",
+  "categories": ["productivity", "business", "utilities"],
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

@@ -572,6 +572,16 @@ button, input {
   border-color: var(--accent);
 }
 
+.install-btn {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.install-btn:hover {
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+
 /* Dropdown menus */
 .dropdown {
   position: relative;
