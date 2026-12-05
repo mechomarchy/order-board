@@ -6,7 +6,7 @@ import {
   normalizeItem,
   saveState,
   uid,
-} from './data.js?v=9';
+} from './data.js?v=10';
 
 // ---------- Application State ----------
 const THEME_STORAGE_KEY = 'bakery-order-board:theme';
@@ -455,19 +455,11 @@ function renderCategory(cat) {
 
   header.appendChild(titleWrap);
 
-  // Right side of category header: completion badge + quick edit button
+  // Right side of category header: quick move/edit actions
   const headerActions = document.createElement('div');
   headerActions.className = 'category-header-actions';
 
   const items = state.items[cat.id] || [];
-  const activeCount = items.filter((i) => itemHasOrderSpec(i)).length;
-  const doneCount = items.filter((i) => isItemComplete(i)).length;
-  if (activeCount > 0) {
-    const meta = document.createElement('span');
-    meta.className = `category-meta${cat.isPfg ? ' ink-blue' : ''}`;
-    meta.textContent = `${doneCount}/${activeCount} done`;
-    headerActions.appendChild(meta);
-  }
 
   const swapColBtn = document.createElement('button');
   swapColBtn.type = 'button';
@@ -491,13 +483,6 @@ function renderCategory(cat) {
 
   header.appendChild(headerActions);
   section.appendChild(header);
-
-  // Quiet Column Alignment Labels
-  const colLabels = document.createElement('div');
-  colLabels.className = 'column-labels';
-  colLabels.setAttribute('aria-hidden', 'true');
-  colLabels.innerHTML = '<span></span><span>Cases</span><span>Product</span><span>Order / Pallets</span><span></span>';
-  section.appendChild(colLabels);
 
   // Item List
   const listEl = document.createElement('div');
