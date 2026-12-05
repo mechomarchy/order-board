@@ -6,7 +6,7 @@ import {
   normalizeItem,
   saveState,
   uid,
-} from './data.js?v=5';
+} from './data.js?v=6';
 
 // ---------- Application State ----------
 const THEME_STORAGE_KEY = 'bakery-order-board:theme';
@@ -15,20 +15,20 @@ const VALID_THEMES = [
   'gruvbox',
   'tokyo-night',
   'nord',
-  'jade-horse',
   'flexoki-light',
   'lupine',
   'catppuccin-latte',
+  'white',
 ];
 const THEME_META_COLORS = {
   everforest: '#21272c',
   gruvbox: '#1e1e1e',
   'tokyo-night': '#13141c',
   nord: '#222730',
-  'jade-horse': '#0f1e19',
   'flexoki-light': '#f2efe4',
   lupine: '#ececec',
   'catppuccin-latte': '#e3e4e8',
+  white: '#f5f5f5',
 };
 
 let state = loadState();

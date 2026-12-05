@@ -180,65 +180,6 @@
   --danger: #bf616a;
 }
 
-[data-theme="jade-horse"] {
-  --bg-canvas: #0a1713;
-  --bg-board: #0f1e19;
-  --bg-card: #142620;
-  --bg-elevated: #203b31;
-  --bg-hover: #2b5147;
-  --bg-input: #0e1d18;
-  --bg-popover: #162a23;
-
-  --border-frame: #254338;
-  --border-card: #284a3f;
-  --border-soft: rgba(223, 237, 229, 0.11);
-  --border-strong: rgba(223, 237, 229, 0.24);
-
-  --fg-primary: #f0faf4;
-  --fg-secondary: #dfede5;
-  --fg-muted: #9ec0b0;
-  --fg-faint: #64887b;
-
-  /* Product bubble */
-  --product-bg: #1d362d;
-  --product-bg-hover: #26473b;
-  --product-border: #346052;
-  --product-fg: #f0faf4;
-
-  /* Freezer WIP bubble (Jade blossom rose) */
-  --freezer-fg: #e6a6aa;
-  --freezer-bg: rgba(216, 141, 145, 0.16);
-  --freezer-bg-hover: rgba(216, 141, 145, 0.26);
-  --freezer-border: rgba(216, 141, 145, 0.46);
-
-  /* Orders */
-  --ink-orange: #ddb596;
-  --ink-orange-bg: rgba(210, 171, 141, 0.16);
-  --ink-orange-border: rgba(210, 171, 141, 0.48);
-
-  --ink-green: #a7dfc5;
-  --ink-green-bg: rgba(139, 203, 177, 0.16);
-  --ink-green-border: rgba(139, 203, 177, 0.5);
-
-  --ink-blue: #b0cde3;
-  --ink-blue-bg: rgba(150, 183, 208, 0.16);
-  --ink-blue-border: rgba(150, 183, 208, 0.48);
-
-  /* Tallies, check, ahead */
-  --ink-tally: #cfbce0;
-  --ink-check: #a2dcda;
-  --ink-check-bg: rgba(134, 199, 197, 0.17);
-  --ink-check-border: rgba(134, 199, 197, 0.5);
-
-  --ink-ahead: #dce1ac;
-  --ink-ahead-bg: rgba(197, 204, 145, 0.16);
-  --ink-ahead-border: rgba(197, 204, 145, 0.48);
-
-  --accent: #8bcbb1;
-  --accent-contrast: #0a1713;
-  --danger: #e6a6aa;
-}
-
 [data-theme="tokyo-night"] {
   --bg-canvas: #0e0e14;
   --bg-board: #13141c;
@@ -488,6 +429,70 @@
   --shadow-board: 0 14px 36px rgba(76, 79, 105, 0.12), 0 2px 6px rgba(76, 79, 105, 0.06);
   --shadow-pop: 0 18px 40px rgba(76, 79, 105, 0.18), 0 4px 12px rgba(76, 79, 105, 0.08);
   --shadow-card: 0 2px 10px rgba(76, 79, 105, 0.06);
+}
+
+[data-theme="white"] {
+  --bg-canvas: #e8e8e8;
+  --bg-board: #f5f5f5;
+  --bg-card: #ffffff;
+  --bg-elevated: #f5f5f5;
+  --bg-hover: #ebebeb;
+  --bg-row-hover: rgba(0, 0, 0, 0.03);
+  --bg-input: #ffffff;
+  --bg-popover: #ffffff;
+
+  --border-frame: #d4d4d4;
+  --border-card: #dfdfdf;
+  --border-soft: rgba(0, 0, 0, 0.09);
+  --border-strong: rgba(0, 0, 0, 0.22);
+
+  --fg-primary: #000000;
+  --fg-secondary: #1f1f1f;
+  --fg-muted: #5c5c5c;
+  --fg-faint: #888888;
+
+  /* Product bubble */
+  --product-bg: #f6f6f6;
+  --product-bg-hover: #ededed;
+  --product-border: #d0d0d0;
+  --product-fg: #000000;
+
+  /* Freezer WIP bubble (whiteboard magenta on pure white) */
+  --freezer-fg: #c9185a;
+  --freezer-bg: rgba(201, 24, 90, 0.08);
+  --freezer-bg-hover: rgba(201, 24, 90, 0.16);
+  --freezer-border: rgba(201, 24, 90, 0.38);
+
+  /* Orders (crisp whiteboard marker colors on Omarchy White canvas) */
+  --ink-orange: #d45c00;
+  --ink-orange-bg: rgba(212, 92, 0, 0.09);
+  --ink-orange-border: rgba(212, 92, 0, 0.42);
+
+  --ink-green: #157a3c;
+  --ink-green-bg: rgba(21, 122, 60, 0.09);
+  --ink-green-border: rgba(21, 122, 60, 0.42);
+
+  --ink-blue: #0369a1;
+  --ink-blue-bg: rgba(3, 105, 161, 0.09);
+  --ink-blue-border: rgba(3, 105, 161, 0.4);
+
+  /* Tallies, check, ahead */
+  --ink-tally: #6b3ce0;
+  --ink-check: #1d4ed8;
+  --ink-check-bg: rgba(29, 78, 216, 0.1);
+  --ink-check-border: rgba(29, 78, 216, 0.44);
+
+  --ink-ahead: #0f766e;
+  --ink-ahead-bg: rgba(15, 118, 110, 0.1);
+  --ink-ahead-border: rgba(15, 118, 110, 0.42);
+
+  --accent: #3a3a3a;
+  --accent-contrast: #ffffff;
+  --danger: #c81e1e;
+
+  --shadow-board: 0 12px 32px rgba(0, 0, 0, 0.08), 0 2px 6px rgba(0, 0, 0, 0.04);
+  --shadow-pop: 0 18px 40px rgba(0, 0, 0, 0.14), 0 4px 12px rgba(0, 0, 0, 0.07);
+  --shadow-card: 0 1px 6px rgba(0, 0, 0, 0.05);
 }
 
 /* ==========================================================================
