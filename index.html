@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="everforest">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Order &amp; Inventory Board</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Utility Bar -->
+    <header class="topbar" aria-label="Board controls">
+      <div class="topbar-left">
+        <span class="brand-badge">
+          <span class="brand-dot" aria-hidden="true"></span>
+          Order Board
+        </span>
+        <div class="filter-pills" id="filterPills" role="group" aria-label="Filter orders">
+          <button type="button" class="pill active" data-filter="all">All</button>
+          <button type="button" class="pill pill-orange" data-filter="order1" id="filterOrder1">Order 1</button>
+          <button type="button" class="pill pill-green" data-filter="order2" id="filterOrder2">Order 2</button>
+          <button type="button" class="pill pill-blue" data-filter="pfg" id="filterPfg">PFG</button>
+          <button type="button" class="pill" data-filter="open">Open only</button>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <!-- Theme Picker -->
+        <div class="theme-switcher" id="themeSwitcher" role="group" aria-label="Color theme">
+          <button type="button" class="theme-chip active" data-theme-choice="everforest" title="Everforest (dark)">
+            <span class="theme-dot" style="background:#a7c080"></span>
+            <span>Everforest</span>
+          </button>
+          <button type="button" class="theme-chip" data-theme-choice="gruvbox" title="Gruvbox (dark)">
+            <span class="theme-dot" style="background:#e1875c"></span>
+            <span>Gruvbox</span>
+          </button>
+          <button type="button" class="theme-chip" data-theme-choice="miasma" title="Miasma (dark)">
+            <span class="theme-dot" style="background:#c9a554"></span>
+            <span>Miasma</span>
+          </button>
+          <button type="button" class="theme-chip" data-theme-choice="tokyo-night" title="Tokyo Night (dark)">
+            <span class="theme-dot" style="background:#7aa2f7"></span>
+            <span>Tokyo</span>
+          </button>
+          <span class="theme-divider" aria-hidden="true"></span>
+          <button type="button" class="theme-chip" data-theme-choice="flexoki-light" title="Flexoki Light">
+            <span class="theme-dot theme-dot-light" style="background:#d0772b"></span>
+            <span>Flexoki</span>
+          </button>
+          <button type="button" class="theme-chip" data-theme-choice="lupine" title="Lupine (light)">
+            <span class="theme-dot theme-dot-light" style="background:#4a2fd0"></span>
+            <span>Lupine</span>
+          </button>
+        </div>
+
+        <button type="button" class="tool-btn" id="undoBtn" disabled title="Undo last change (Ctrl+Z)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
+          <span>Undo</span>
+        </button>
+
+        <button type="button" class="tool-btn" id="legendBtn" aria-expanded="false" aria-controls="legendBar">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+          <span>Key</span>
+        </button>
+
+        <div class="dropdown" id="clearMenuWrap">
+          <button type="button" class="tool-btn" id="clearMenuBtn" aria-haspopup="menu" aria-expanded="false">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>
+            <span>Clear</span>
+          </button>
+          <div class="dropdown-menu" id="clearMenu" role="menu" hidden>
+            <div class="dropdown-header">Clear shipped order marks</div>
+            <button type="button" class="dropdown-item" data-clear-order="order1" role="menuitem">
+              <span class="swatch swatch-orange"></span>
+              <span id="clearOrder1Label">Clear Order 1</span>
+            </button>
+            <button type="button" class="dropdown-item" data-clear-order="order2" role="menuitem">
+              <span class="swatch swatch-green"></span>
+              <span id="clearOrder2Label">Clear Order 2</span>
+            </button>
+            <button type="button" class="dropdown-item" data-clear-order="pfg" role="menuitem">
+              <span class="swatch swatch-blue"></span>
+              <span id="clearPfgLabel">Clear PFG</span>
+            </button>
+            <div class="dropdown-hint">Keeps product names, freezer counts, and working-ahead pallets. Fully undoable.</div>
+          </div>
+        </div>
+
+        <div class="dropdown" id="moreMenuWrap">
+          <button type="button" class="tool-btn" id="moreMenuBtn" aria-haspopup="menu" aria-expanded="false" title="Backup, import, print, reset">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
+            <span>Board</span>
+          </button>
+          <div class="dropdown-menu dropdown-menu-right" id="moreMenu" role="menu" hidden>
+            <button type="button" class="dropdown-item" id="exportJsonBtn" role="menuitem">Export JSON backup</button>
+            <button type="button" class="dropdown-item" id="importJsonBtn" role="menuitem">Import JSON backup…</button>
+            <button type="button" class="dropdown-item" id="printBoardBtn" role="menuitem">Print board</button>
+            <hr class="dropdown-divider" />
+            <button type="button" class="dropdown-item danger" id="resetSampleBtn" role="menuitem">Reset to 12/4 photo</button>
+          </div>
+        </div>
+        <input type="file" id="importFileInput" accept="application/json,.json" hidden />
+      </div>
+    </header>
+
+    <!-- Collapsible Legend / Key -->
+    <section class="legend-bar" id="legendBar" hidden aria-label="Symbol key">
+      <div class="legend-grid">
+        <div class="legend-item">
+          <span class="legend-sample"><span class="freezer-demo">23.</span></span>
+          <span><strong>Freezer cases</strong> building toward a pallet (<code>.</code> = partial case, <code>∅</code> = zero)</span>
+        </div>
+        <div class="legend-item">
+          <span class="legend-sample"><span class="circled-num ink-orange sm">5</span></span>
+          <span><strong>Circled number</strong> = standard-size pallets needed</span>
+        </div>
+        <div class="legend-item">
+          <span class="legend-sample"><span class="case-pill ink-orange sm">30</span> <span class="case-pill ink-orange sm">24</span></span>
+          <span><strong>Case badges</strong> = unique case-count pallets needed (can combine with circled)</span>
+        </div>
+        <div class="legend-item">
+          <span class="legend-sample" id="legendTallySample"></span>
+          <span><strong>Tallies</strong> = completed standard pallets</span>
+        </div>
+        <div class="legend-item">
+          <span class="legend-sample"><span class="check-demo">✓</span></span>
+          <span><strong>Checkmark</strong> = product complete for this order</span>
+        </div>
+        <div class="legend-item">
+          <span class="legend-sample"><span class="check-demo">✓</span> <span class="ahead-chip-demo">||</span></span>
+          <span><strong>Tallies after ✓</strong> = working ahead (unassigned completed pallets)</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Board Surface -->
+    <main class="whiteboard-frame">
+      <div class="whiteboard-surface" id="whiteboard">
+        <!-- Top Center SHIP / P.O. Header -->
+        <section class="board-header" aria-label="Primary customer shipping dates and PO numbers">
+          <div class="ship-po-card">
+            <div class="ship-po-grid">
+              <div class="ship-po-label ship-label">SHIP</div>
+              <div class="ship-po-cell">
+                <input
+                  type="text"
+                  class="header-input ink-orange"
+                  id="order1Ship"
+                  aria-label="Order 1 Ship Date"
+                  placeholder="Date"
+                  autocomplete="off"
+                  spellcheck="false"
+                />
+              </div>
+              <div class="ship-po-cell">
+                <input
+                  type="text"
+                  class="header-input ink-green"
+                  id="order2Ship"
+                  aria-label="Order 2 Ship Date"
+                  placeholder="Date"
+                  autocomplete="off"
+                  spellcheck="false"
+                />
+              </div>
+
+              <div class="ship-po-label po-label">P.O.</div>
+              <div class="ship-po-cell">
+                <input
+                  type="text"
+                  class="header-input ink-orange"
+                  id="order1Po"
+                  aria-label="Order 1 PO Number"
+                  placeholder="PO #"
+                  autocomplete="off"
+                  spellcheck="false"
+                />
+              </div>
+              <div class="ship-po-cell">
+                <input
+                  type="text"
+                  class="header-input ink-green"
+                  id="order2Po"
+                  aria-label="Order 2 PO Number"
+                  placeholder="PO #"
+                  autocomplete="off"
+                  spellcheck="false"
+                />
+              </div>
+
+              <div class="ship-po-spacer"></div>
+              <div class="order-summary ink-orange" id="order1Summary"></div>
+              <div class="order-summary ink-green" id="order2Summary"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Two-Column Fixed Category Grid -->
+        <div class="board-columns">
+          <div class="board-col" id="leftColumn"></div>
+          <div class="board-col" id="rightColumn"></div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Anchored Popover Backdrop & Panel -->
+  <div class="popover-backdrop" id="popoverBackdrop" hidden></div>
+  <div class="popover" id="popover" role="dialog" aria-modal="true" hidden></div>
+
+  <!-- Subtle Toast Notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
