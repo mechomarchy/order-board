@@ -1,4 +1,4 @@
-const CACHE_NAME = 'order-board-v1';
+const CACHE_NAME = 'order-board-v2';
 const CORE_ASSETS = [
   './',
   './index.html',
