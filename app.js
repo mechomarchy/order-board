@@ -6,7 +6,7 @@ import {
   normalizeItem,
   saveState,
   uid,
-} from './data.js?v=11';
+} from './data.js?v=12';
 
 // ---------- Application State ----------
 const THEME_STORAGE_KEY = 'bakery-order-board:theme';
@@ -570,7 +570,7 @@ function renderItemRow(cat, item, index) {
   } else {
     const numSpan = document.createElement('span');
     numSpan.textContent =
-      item.freezerCases === 0 || item.freezerCases === null ? '∅' : String(item.freezerCases);
+      item.freezerCases === 0 || item.freezerCases === null ? '0' : String(item.freezerCases);
     freezerBtn.appendChild(numSpan);
     if (item.freezerPartial) {
       const dotSpan = document.createElement('span');
@@ -1044,7 +1044,7 @@ function openFreezerPopover(catId, itemId, anchorEl) {
           <button type="button" class="chip-toggle ${draftPartial ? 'active-pink' : ''}" data-toggle-partial>
             ${draftPartial ? '✓ ' : ''}Partial case (.)
           </button>
-          <button type="button" class="chip-toggle" data-set-zero>Zero (∅)</button>
+          <button type="button" class="chip-toggle" data-set-zero>Zero (0)</button>
           <button type="button" class="chip-toggle" data-clear-freezer>Blank</button>
         </div>
       </div>
