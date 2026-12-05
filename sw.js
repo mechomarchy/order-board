@@ -1,10 +1,10 @@
-const CACHE_NAME = 'order-board-v3';
+const CACHE_NAME = 'order-board-v4';
 const CORE_ASSETS = [
   './',
   './index.html',
-  './styles.css',
-  './app.js',
-  './data.js',
+  './styles.css?v=4',
+  './app.js?v=4',
+  './data.js?v=4',
   './manifest.json',
   './icons/icon.svg',
   './icons/icon-192.png',

@@ -2247,6 +2247,17 @@ body.is-reordering * {
 }
 
 @media (max-width: 520px) {
+  .filter-pills,
+  .theme-switcher {
+    justify-content: center;
+    border-radius: 14px;
+    padding: 4px 6px;
+  }
+
+  .theme-divider {
+    display: none;
+  }
+
   .whiteboard-frame {
     padding: 12px 10px 18px;
   }
