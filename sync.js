@@ -4,7 +4,7 @@
    - Zero external SDK / zero build step: pure fetch() + native EventSource.
    - Pulls existing cloud board on startup so new devices never overwrite it.
    - Automatically reconnects when phones wake from sleep or leave the freezer.
-   - Keeps per-device UI preferences (theme, active filter) local.
+   - Keeps per-device UI preferences (active filter, edit unlock) local.
    ========================================================================== */
 
 const SYNC_CONFIG_KEY = 'bakery-order-board:sync:v1';
@@ -212,8 +212,8 @@ export class BoardSyncManager {
       return pullResult;
     }
 
-    // If cloud board is brand-new / empty, seed it with our current local board
-    if (!pullResult.hasData) {
+    // If cloud board is brand-new / empty and this device can write, seed it
+    if (!pullResult.hasData && this.getLocalSharedState()) {
       const seeded = await this.pushNow();
       if (!seeded.ok) return seeded;
     }

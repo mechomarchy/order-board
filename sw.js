@@ -1,17 +1,17 @@
-const CACHE_NAME = 'order-board-v15';
+const CACHE_NAME = 'order-board-v17';
 const CORE_ASSETS = [
   './',
   './index.html',
-  './styles.css?v=15',
-  './app.js?v=15',
-  './data.js?v=15',
-  './sync.js?v=15',
-  './manifest.json',
-  './icons/icon.svg',
-  './icons/icon-192.png',
-  './icons/icon-512.png',
-  './icons/icon-maskable-512.png',
-  './icons/apple-touch-icon.png',
+  './styles.css?v=17',
+  './app.js?v=17',
+  './data.js?v=17',
+  './sync.js?v=17',
+  './manifest.json?v=17',
+  './icons/icon.svg?v=17',
+  './icons/icon-192.png?v=17',
+  './icons/icon-512.png?v=17',
+  './icons/icon-maskable-512.png?v=17',
+  './icons/apple-touch-icon.png?v=17',
 ];
 
 self.addEventListener('install', (event) => {

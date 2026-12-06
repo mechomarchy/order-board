@@ -1,40 +1,23 @@
 import {
-  DEFAULT_CATEGORIES,
   DEFAULT_EDIT_PIN,
-  createDefaultState,
   loadState,
   normalizeCategory,
   normalizeItem,
   normalizeState,
   saveState,
   uid,
-} from './data.js?v=15';
+} from './data.js?v=17';
 import {
   BoardSyncManager,
   DEFAULT_BOARD_ID,
   DEFAULT_FIREBASE_URL,
-} from './sync.js?v=15';
+} from './sync.js?v=17';
 
 // ---------- Application State ----------
-const THEME_STORAGE_KEY = 'bakery-order-board:theme';
 const EDIT_UNLOCKED_KEY = 'bakery-order-board:edit-unlocked:v1';
-const VALID_THEMES = ['tokyo-night', 'nord', 'white'];
-const THEME_META_COLORS = {
-  'tokyo-night': '#13141c',
-  nord: '#222730',
-  white: '#f5f5f5',
-};
 
 let state = loadState();
 let activeFilter = 'all'; // 'all' | 'order1' | 'order2' | 'pfg' | 'open'
-let activeTheme = (() => {
-  try {
-    const saved = localStorage.getItem(THEME_STORAGE_KEY);
-    return VALID_THEMES.includes(saved) ? saved : 'nord';
-  } catch {
-    return 'nord';
-  }
-})();
 let isEditUnlocked = (() => {
   try {
     return localStorage.getItem(EDIT_UNLOCKED_KEY) === 'true';
@@ -45,7 +28,6 @@ let isEditUnlocked = (() => {
 let historyStack = [];
 let editingNameKey = null; // `${catId}:${itemId}`
 let editingCategoryId = null; // catId when inline-renaming a category title
-let openPopoverCtx = null; // { type: 'freezer' | 'item' | 'category' | 'clear-order' | 'sync', ... }
 let toastTimer = null;
 let pendingRemoteState = null;
 let isDraggingNow = false;
@@ -65,8 +47,6 @@ const orderChip1El = document.getElementById('orderChip1');
 const orderChip2El = document.getElementById('orderChip2');
 const orderChipPfgEl = document.getElementById('orderChipPfg');
 const pfgChipLabelEl = document.getElementById('pfgChipLabel');
-const themeSwitcherEl = document.getElementById('themeSwitcher');
-const themeColorMeta = document.getElementById('themeColorMeta');
 const syncPillBtn = document.getElementById('syncPillBtn');
 const syncLabelEl = document.getElementById('syncLabel');
 const lockPillBtn = document.getElementById('lockPillBtn');
@@ -86,15 +66,6 @@ function cloneState(s) {
 function pushUndoSnapshot() {
   historyStack.push(cloneState(state));
   if (historyStack.length > 40) historyStack.shift();
-  updateUndoBtn();
-}
-
-function commitState(skipUndo = false) {
-  if (!skipUndo) {
-    // Caller calls pushUndoSnapshot() before mutating when appropriate
-  }
-  saveState(state);
-  render();
 }
 
 function mutate(fn, toastMessage = null) {
@@ -116,7 +87,6 @@ function undo() {
   state = historyStack.pop();
   saveState(state);
   if (syncManager) syncManager.schedulePush();
-  updateUndoBtn();
   render();
   showToast('Undid last change', false);
 }
@@ -169,10 +139,6 @@ function applyPendingRemoteIfSafe() {
   state = normalizeState(incoming);
   saveState(state);
   render();
-}
-
-function updateUndoBtn() {
-  // Keyboard Ctrl+Z & toast undo remain available without a topbar button
 }
 
 function showToast(message, showUndo = false) {
@@ -365,20 +331,6 @@ function matchesFilter(item) {
   return item.orderSlot === activeFilter && itemHasOrderSpec(item);
 }
 
-function computeOrderStats(slot) {
-  let total = 0;
-  let done = 0;
-  for (const cat of state.categories) {
-    for (const item of state.items[cat.id] || []) {
-      if (item.orderSlot === slot && itemHasOrderSpec(item)) {
-        total += 1;
-        if (isItemComplete(item)) done += 1;
-      }
-    }
-  }
-  return { total, done };
-}
-
 // ---------- Rendering ----------
 function renderHeaderAndControls() {
   if (document.activeElement !== order1ShipInput) {
@@ -492,6 +444,7 @@ function renderCategory(cat) {
     titleBtn.title = 'Click to rename category';
     titleBtn.textContent = cat.title;
     titleBtn.addEventListener('click', () => {
+      if (!isEditUnlocked) return;
       closePopover();
       editingCategoryId = cat.id;
       render();
@@ -578,6 +531,7 @@ function renderCategory(cat) {
   addBtn.className = 'add-item-btn';
   addBtn.innerHTML = '<span>+</span><span>Add item</span>';
   addBtn.addEventListener('click', () => {
+    if (!isEditUnlocked) return;
     const newItem = normalizeItem(
       {
         id: uid(cat.id),
@@ -682,10 +636,12 @@ function renderItemRow(cat, item, index) {
           const target = getItem(cat.id, item.id);
           if (target) target.name = trimmed;
         });
-      } else if (save && !trimmed && !item.name) {
-        // Remove empty brand-new item if user leaves it blank
+      } else if (!item.name && (!save || !trimmed)) {
+        // Remove empty brand-new item cleanly locally, in undo history, and in cloud sync
         state.items[cat.id] = state.items[cat.id].filter((i) => i.id !== item.id);
+        if (historyStack.length) historyStack.pop();
         saveState(state);
+        if (syncManager) syncManager.schedulePush();
         render();
       } else {
         render();
@@ -720,6 +676,7 @@ function renderItemRow(cat, item, index) {
     nameBtn.textContent = item.name || 'Untitled';
     nameBtn.title = 'Click to rename product';
     nameBtn.addEventListener('click', () => {
+      if (!isEditUnlocked) return;
       closePopover();
       editingNameKey = rowKey;
       render();
@@ -749,7 +706,7 @@ function renderItemRow(cat, item, index) {
       marks.appendChild(circleBtn);
 
       // 4b. Standard Pallet Progress:
-      // - For 1 pallet needed: no tick marks before ✓; direct ✓ toggle (locked while working ahead)
+      // - For 1 pallet needed: no tick marks before ✓; direct clickable ✓ toggle
       // - For 2+ pallets needed: tick marks count up to target and auto-issue a locked ✓ badge
       const stdDone = item.completedTallies >= item.standardPallets;
 
@@ -1075,7 +1032,6 @@ function positionPopover(anchorEl) {
 }
 
 function closePopover() {
-  openPopoverCtx = null;
   popoverEl.hidden = true;
   popoverBackdrop.hidden = true;
   popoverEl.innerHTML = '';
@@ -1086,10 +1042,9 @@ popoverBackdrop.addEventListener('click', closePopover);
 
 // ---------- Freezer Count Popover ----------
 function openFreezerPopover(catId, itemId, anchorEl) {
+  if (!isEditUnlocked) return;
   const item = getItem(catId, itemId);
   if (!item) return;
-  closeDropdowns();
-  openPopoverCtx = { type: 'freezer', catId, itemId, anchorEl };
 
   let draftCases = item.freezerCases;
   let draftPartial = item.freezerPartial;
@@ -1224,10 +1179,9 @@ function openFreezerPopover(catId, itemId, anchorEl) {
 
 // ---------- Item Order & Pallet Spec Popover ----------
 function openItemPopover(catId, itemId, anchorEl) {
+  if (!isEditUnlocked) return;
   const item = getItem(catId, itemId);
   if (!item) return;
-  closeDropdowns();
-  openPopoverCtx = { type: 'item', catId, itemId, anchorEl };
 
   const cat = getCategory(catId);
   const isPfg = Boolean(cat?.isPfg);
@@ -1582,14 +1536,6 @@ function openItemPopover(catId, itemId, anchorEl) {
       });
     }
 
-    const compBtn = popoverEl.querySelector('[data-toggle-completed]');
-    if (compBtn) {
-      compBtn.addEventListener('click', () => {
-        draft.completed = !draft.completed;
-        renderItemBody();
-      });
-    }
-
     const aheadInput = popoverEl.querySelector('#aheadTalliesInput');
     if (aheadInput) {
       aheadInput.addEventListener('input', () => {
@@ -1632,6 +1578,7 @@ function openItemPopover(catId, itemId, anchorEl) {
       if (!draft.orderSlot) {
         draft.useStandardPallets = false;
         draft.useCaseCounts = false;
+        draft.completedTallies = 0;
         draft.completed = false;
       } else if (draft.useStandardPallets) {
         draft.completed = draft.completedTallies >= draft.standardPallets;
@@ -1664,10 +1611,9 @@ function openItemPopover(catId, itemId, anchorEl) {
 
 // ---------- Category Popover (Create / Edit / Delete) ----------
 function openCategoryPopover(catId, anchorEl, defaultCol = 'left') {
-  closeDropdowns();
+  if (!isEditUnlocked) return;
   const existing = catId ? getCategory(catId) : null;
   const isNew = !existing;
-  openPopoverCtx = { type: 'category', catId, anchorEl };
 
   const draft = existing
     ? { ...existing }
@@ -1842,6 +1788,7 @@ function openCategoryPopover(catId, anchorEl, defaultCol = 'left') {
 
 // ---------- Category Reordering & Cross-Column Drag-and-Drop ----------
 function moveCategoryToColumn(catId, targetCol) {
+  if (!isEditUnlocked) return;
   const cat = getCategory(catId);
   if (!cat || cat.column === targetCol) return;
   mutate(() => {
@@ -1854,6 +1801,7 @@ function moveCategoryToColumn(catId, targetCol) {
 }
 
 function nudgeCategoryInColumn(catId, delta) {
+  if (!isEditUnlocked) return;
   const cat = getCategory(catId);
   if (!cat) return;
   const sameCol = state.categories.filter((c) => c.column === cat.column);
@@ -1870,10 +1818,10 @@ function nudgeCategoryInColumn(catId, delta) {
 }
 
 function startCategoryDrag(e, catId, sectionEl) {
+  if (!isEditUnlocked) return;
   if (e.button !== 0 && e.pointerType === 'mouse') return;
   e.preventDefault();
   closePopover();
-  closeDropdowns();
 
   const leftZone = leftColEl.querySelector('.category-dropzone');
   const rightZone = rightColEl.querySelector('.category-dropzone');
@@ -1991,6 +1939,7 @@ function startCategoryDrag(e, catId, sectionEl) {
 
 // ---------- Pointer Drag-and-Drop Reordering (Within Category Only) ----------
 function reorderItem(catId, fromIndex, toIndex) {
+  if (!isEditUnlocked) return;
   if (fromIndex === toIndex) return;
   mutate(() => {
     const list = state.items[catId];
@@ -2000,10 +1949,10 @@ function reorderItem(catId, fromIndex, toIndex) {
 }
 
 function startPointerDrag(e, catId, itemId, rowEl) {
+  if (!isEditUnlocked) return;
   if (e.button !== 0 && e.pointerType === 'mouse') return;
   e.preventDefault();
   closePopover();
-  closeDropdowns();
 
   const listEl = rowEl.closest('.item-list');
   const initialRows = Array.from(listEl.querySelectorAll('.item-row'));
@@ -2176,7 +2125,7 @@ for (const chip of document.querySelectorAll('[data-order-filter]')) {
 
 // ---------- Safe Per-Order Clear Popover ----------
 function openClearOrderPopover(slot, anchorEl) {
-  openPopoverCtx = { type: 'clear-order', slot, anchorEl };
+  if (!isEditUnlocked) return;
 
   const pfgCat = state.categories.find((c) => c.isPfg);
   const orderTitle =
@@ -2289,31 +2238,6 @@ for (const clearBtn of document.querySelectorAll('[data-clear-order]')) {
   });
 }
 
-function applyTheme(themeName) {
-  if (!VALID_THEMES.includes(themeName)) return;
-  activeTheme = themeName;
-  document.documentElement.setAttribute('data-theme', themeName);
-  if (themeColorMeta && THEME_META_COLORS[themeName]) {
-    themeColorMeta.setAttribute('content', THEME_META_COLORS[themeName]);
-  }
-  try {
-    localStorage.setItem(THEME_STORAGE_KEY, themeName);
-  } catch {}
-  for (const chip of themeSwitcherEl.querySelectorAll('.theme-chip')) {
-    chip.classList.toggle('active', chip.dataset.themeChoice === themeName);
-  }
-}
-
-themeSwitcherEl.addEventListener('click', (e) => {
-  const btn = e.target.closest('.theme-chip');
-  if (!btn) return;
-  applyTheme(btn.dataset.themeChoice);
-});
-
-applyTheme(activeTheme);
-
-function closeDropdowns() {}
-
 // Keyboard shortcuts
 document.addEventListener('keydown', (e) => {
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !e.shiftKey) {
@@ -2398,8 +2322,6 @@ function updateSyncPill(info) {
 }
 
 function openSyncPopover(anchorEl) {
-  openPopoverCtx = { type: 'sync', anchorEl };
-
   const cfg = syncManager.config;
   const st = syncManager.status;
   const shareUrl = syncManager.buildShareLink();
@@ -2533,7 +2455,6 @@ document.addEventListener('focusout', () => {
 
 // ---------- Read-Only / Edit Lock Popover ----------
 function openLockPopover(anchorEl) {
-  openPopoverCtx = { type: 'lock', anchorEl };
   const currentPin = state.editPin || DEFAULT_EDIT_PIN;
 
   if (!isEditUnlocked) {
