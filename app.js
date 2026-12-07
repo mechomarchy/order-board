@@ -6,12 +6,12 @@ import {
   normalizeState,
   saveState,
   uid,
-} from './data.js?v=17';
+} from './data.js?v=18';
 import {
   BoardSyncManager,
   DEFAULT_BOARD_ID,
   DEFAULT_FIREBASE_URL,
-} from './sync.js?v=17';
+} from './sync.js?v=18';
 
 // ---------- Application State ----------
 const EDIT_UNLOCKED_KEY = 'bakery-order-board:edit-unlocked:v1';
@@ -2116,7 +2116,7 @@ for (const btn of document.querySelectorAll('[data-filter-btn]')) {
 
 for (const chip of document.querySelectorAll('[data-order-filter]')) {
   chip.addEventListener('click', (e) => {
-    if (e.target.closest('input, button')) return;
+    if (e.target.closest('input, button, a')) return;
     const slot = chip.dataset.orderFilter;
     activeFilter = activeFilter === slot ? 'all' : slot;
     render();

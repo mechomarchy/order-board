@@ -203,6 +203,41 @@ button, input {
   padding-left: 1px;
 }
 
+.chip-print-btn {
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  border: none;
+  background: transparent;
+  color: var(--fg-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  text-decoration: none;
+  transition: background 0.12s ease, color 0.12s ease;
+}
+
+.chip-print-btn:hover {
+  background: var(--bg-elevated);
+}
+
+.chip-print-btn.ink-orange:hover {
+  background: var(--ink-orange-bg);
+  color: var(--ink-orange);
+}
+
+.chip-print-btn.ink-green:hover {
+  background: var(--ink-green-bg);
+  color: var(--ink-green);
+}
+
+.chip-print-btn.ink-blue:hover {
+  background: var(--ink-blue-bg);
+  color: var(--ink-blue);
+}
+
 .chip-clear-btn {
   width: 24px;
   height: 24px;

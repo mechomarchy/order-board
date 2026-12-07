@@ -1,17 +1,19 @@
-const CACHE_NAME = 'order-board-v17';
+const CACHE_NAME = 'order-board-v18';
 const CORE_ASSETS = [
   './',
   './index.html',
-  './styles.css?v=17',
-  './app.js?v=17',
-  './data.js?v=17',
-  './sync.js?v=17',
-  './manifest.json?v=17',
-  './icons/icon.svg?v=17',
-  './icons/icon-192.png?v=17',
-  './icons/icon-512.png?v=17',
-  './icons/icon-maskable-512.png?v=17',
-  './icons/apple-touch-icon.png?v=17',
+  './pallet-list.html',
+  './styles.css?v=18',
+  './app.js?v=18',
+  './pallet-list.js?v=18',
+  './data.js?v=18',
+  './sync.js?v=18',
+  './manifest.json?v=18',
+  './icons/icon.svg?v=18',
+  './icons/icon-192.png?v=18',
+  './icons/icon-512.png?v=18',
+  './icons/icon-maskable-512.png?v=18',
+  './icons/apple-touch-icon.png?v=18',
 ];
 
 self.addEventListener('install', (event) => {
@@ -52,6 +54,6 @@ self.addEventListener('fetch', (event) => {
         }
         return res;
       })
-      .catch(() => caches.match(req).then((cached) => cached || caches.match('./index.html')))
+      .catch(() => caches.match(req, { ignoreSearch: true }).then((cached) => cached || caches.match('./index.html')))
   );
 });
