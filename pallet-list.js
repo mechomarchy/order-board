@@ -1,5 +1,5 @@
-import { loadState, normalizeState, saveState } from './data.js?v=18';
-import { BoardSyncManager } from './sync.js?v=18';
+import { loadState, normalizeState, saveState } from './data.js?v=19';
+import { BoardSyncManager } from './sync.js?v=19';
 
 // Legacy abbreviation expansion — items already written with full names on the
 // Order Board pass through untouched.

@@ -6,12 +6,12 @@ import {
   normalizeState,
   saveState,
   uid,
-} from './data.js?v=18';
+} from './data.js?v=19';
 import {
   BoardSyncManager,
   DEFAULT_BOARD_ID,
   DEFAULT_FIREBASE_URL,
-} from './sync.js?v=18';
+} from './sync.js?v=19';
 
 // ---------- Application State ----------
 const EDIT_UNLOCKED_KEY = 'bakery-order-board:edit-unlocked:v1';
