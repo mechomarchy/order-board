@@ -238,6 +238,11 @@ button, input {
   color: var(--ink-blue);
 }
 
+.chip-print-btn:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 1px;
+}
+
 .chip-clear-btn {
   width: 24px;
   height: 24px;

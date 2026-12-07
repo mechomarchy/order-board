@@ -6,7 +6,8 @@ A fast, tactile PWA replacing a bakery order & freezer-inventory whiteboard.
 
 ## Features
 
-- **Unified Single-Row Top Bar**: Quick `All` / `Open` view filters, inline editable `SHIP` dates & `P.O.` numbers for `WED` (orange), `THURS` (green), and `PFG` (blue), plus safe per-order Clear with confirmation and Undo.
+- **Unified Single-Row Top Bar**: Quick `All` / `Open` view filters, inline editable `SHIP` dates & `P.O.` numbers for `WED` (orange), `THURS` (green), and `PFG` (blue), one-click printable pallet count buttons per order, plus safe per-order Clear with confirmation and Undo.
+- **Printable Pallet Count Lists**: Dedicated per-order warehouse print view (`pallet-list.html`) synced live from the board in exact Order Board category order, with editable `Order #` and `Mixed Pallet` fields, automatic `Total Pallet Count` calculation, optional non-standard case-count notes, and single-page US Letter print formatting.
 - **Freezer WIP Cases**: Rounded magenta bubbles to the left of each product tracking full cases in the freezer building toward a full pallet, including partial-case (`.`) and zero (`0`) indicators.
 - **Standard & Unique Case-Count Pallets**: Toggle circled standard-size pallet counts, individual unique case-count pallet badges, or both together on the same item.
 - **Smart Tallies, Checkmarks & Working Ahead**:

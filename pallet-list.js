@@ -1,5 +1,5 @@
-import { loadState, normalizeState, saveState } from './data.js?v=19';
-import { BoardSyncManager } from './sync.js?v=19';
+import { loadState, normalizeState, saveState } from './data.js?v=20';
+import { BoardSyncManager } from './sync.js?v=20';
 
 // Legacy abbreviation expansion — items already written with full names on the
 // Order Board pass through untouched.
@@ -49,8 +49,15 @@ function getInitialOrderSlot() {
 
 function expandItemName(rawName) {
   const clean = String(rawName || '').trim();
-  const mapped = LEGACY_NAME_MAP[clean.toLowerCase()];
-  return mapped || clean;
+  const key = clean.replace(/\s+/g, ' ').toLowerCase();
+  return LEGACY_NAME_MAP[key] || clean;
+}
+
+function parseMixedPalletCount(rawValue) {
+  const cleaned = String(rawValue ?? '').trim();
+  if (!/^\d+$/.test(cleaned)) return null;
+  const n = parseInt(cleaned, 10);
+  return Number.isSafeInteger(n) && n >= 0 ? n : null;
 }
 
 function getOrderedCategories(boardState) {
@@ -171,9 +178,8 @@ const orderTabBtns = Array.from(document.querySelectorAll('[data-order-tab]'));
 
 function updateTotalsDisplay() {
   wholeSubtotalCell.textContent = String(currentWholeSubtotal);
-  const raw = String(mixedPalletInput.value ?? '').trim();
-  const mixed = parseFloat(raw);
-  if (raw !== '' && Number.isFinite(mixed) && mixed >= 0) {
+  const mixed = parseMixedPalletCount(mixedPalletInput.value);
+  if (mixed !== null) {
     totalCountCell.textContent = String(currentWholeSubtotal + mixed);
     totalHintEl.textContent = `${currentWholeSubtotal} whole + ${mixed} mixed`;
   } else {
@@ -264,7 +270,8 @@ function renderSheet({ preserveInputs = false } = {}) {
 
   const showCategoryHeaders = groups.length > 1;
   const visualRowCount = totalSkus + (showCategoryHeaders ? groups.length : 0);
-  palletTableEl.classList.toggle('is-compact', visualRowCount > 22);
+  palletTableEl.classList.toggle('is-compact', visualRowCount > 22 && visualRowCount <= 26);
+  palletTableEl.classList.toggle('is-dense', visualRowCount > 26);
 
   if (groups.length === 0) {
     const tr = document.createElement('tr');
@@ -354,9 +361,13 @@ orderNumInput.addEventListener('input', () => {
 });
 
 mixedPalletInput.addEventListener('input', () => {
+  const sanitized = mixedPalletInput.value.replace(/[^\d]/g, '');
+  if (mixedPalletInput.value !== sanitized) {
+    mixedPalletInput.value = sanitized;
+  }
   const meta = getOrderMeta(state, activeSlot);
   const draft = loadPrintDraft(activeSlot, meta.shipDate);
-  draft.mixedPallet = mixedPalletInput.value;
+  draft.mixedPallet = sanitized;
   savePrintDraft(activeSlot, meta.shipDate, draft);
   updateTotalsDisplay();
 });
@@ -395,6 +406,16 @@ const syncManager = new BoardSyncManager({
     }
   },
 });
+
+window.addEventListener('pagehide', () => {
+  syncManager.disconnect();
+});
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
 
 syncManager.connect();
 renderSheet({ preserveInputs: false });
