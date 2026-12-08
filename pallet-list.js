@@ -1,5 +1,5 @@
-import { loadState, normalizeState, saveState } from './data.js?v=20';
-import { BoardSyncManager } from './sync.js?v=20';
+import { loadState, normalizeState, saveState } from './data.js?v=21';
+import { BoardSyncManager } from './sync.js?v=21';
 
 // Legacy abbreviation expansion — items already written with full names on the
 // Order Board pass through untouched.
@@ -154,6 +154,7 @@ let showCaseNotes = loadShowCaseNotes();
 let currentWholeSubtotal = 0;
 
 // ---------- DOM ----------
+const sheetEl = document.querySelector('.sheet');
 const palletTableEl = document.getElementById('palletTable');
 const itemsBodyEl = document.getElementById('itemsBody');
 const customerNameEl = document.getElementById('customerName');
@@ -184,7 +185,7 @@ function updateTotalsDisplay() {
     totalHintEl.textContent = `${currentWholeSubtotal} whole + ${mixed} mixed`;
   } else {
     totalCountCell.textContent = '';
-    totalHintEl.textContent = `Enter Mixed Pallet to auto-total (${currentWholeSubtotal} whole)`;
+    totalHintEl.textContent = `Enter Mixed Pallets to auto-total (${currentWholeSubtotal} whole)`;
   }
 }
 
@@ -218,6 +219,7 @@ function renderTabs() {
 
 function renderSheet({ preserveInputs = false } = {}) {
   renderTabs();
+  if (sheetEl) sheetEl.dataset.orderTheme = activeSlot;
 
   const meta = getOrderMeta(state, activeSlot);
   const draft = loadPrintDraft(activeSlot, meta.shipDate);

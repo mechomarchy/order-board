@@ -177,11 +177,11 @@ button, input {
 }
 
 .chip-input.chip-date {
-  width: 48px;
+  width: 78px;
 }
 
 .chip-input.chip-po {
-  width: 52px;
+  width: 84px;
 }
 
 .chip-input:hover {
@@ -722,7 +722,7 @@ body.is-readonly .freezer-btn.is-empty {
 }
 
 .pfg-date-input {
-  width: 78px;
+  width: 98px;
   border: 1px solid var(--ink-blue-border);
   background: var(--ink-blue-bg);
   color: var(--ink-blue);

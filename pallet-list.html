@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AGBS Freezer List — Pallet Count</title>
   <meta name="theme-color" content="#111827" />
-  <link rel="manifest" href="./manifest.json?v=20" />
-  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg?v=20" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=20" />
-  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png?v=20" />
-  <link rel="stylesheet" href="./pallet-list.css?v=20" />
+  <link rel="manifest" href="./manifest.json?v=21" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg?v=21" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=21" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png?v=21" />
+  <link rel="stylesheet" href="./pallet-list.css?v=21" />
 </head>
 <body>
   <header class="toolbar" aria-label="Pallet count print controls">
@@ -20,13 +20,13 @@
       </a>
 
       <div class="order-tabs" role="tablist" aria-label="Switch order">
-        <button type="button" class="order-tab tab-orange" data-order-tab="order1" role="tab">
+        <button type="button" class="order-tab tab-yellow" data-order-tab="order1" role="tab">
           <span>WED</span><span class="tab-date" id="tabDateOrder1"></span>
         </button>
         <button type="button" class="order-tab tab-green" data-order-tab="order2" role="tab">
           <span>THURS</span><span class="tab-date" id="tabDateOrder2"></span>
         </button>
-        <button type="button" class="order-tab tab-blue" data-order-tab="pfg" role="tab">
+        <button type="button" class="order-tab tab-orange" data-order-tab="pfg" role="tab">
           <span id="tabLabelPfg">PFG</span><span class="tab-date" id="tabDatePfg"></span>
         </button>
       </div>
@@ -88,14 +88,22 @@
           </tr>
         </thead>
         <tbody id="itemsBody"></tbody>
+      </table>
+
+      <table class="pallet-table summary-table" aria-label="Pallet count summary">
+        <colgroup>
+          <col class="col-item" />
+          <col class="col-qty" />
+          <col class="col-chk" />
+        </colgroup>
         <tbody>
           <tr class="subtotal-row">
-            <td>Whole Pallets Subtotal</td>
+            <td>Subtotal</td>
             <td class="qty-cell" id="wholeSubtotalCell">0</td>
             <td></td>
           </tr>
           <tr class="mixed-row">
-            <td>Mixed Pallet</td>
+            <td>Mixed Pallets</td>
             <td class="mixed-qty-cell">
               <input
                 type="text"
@@ -105,7 +113,7 @@
                 class="mixed-input"
                 placeholder="Enter #"
                 autocomplete="off"
-                aria-label="Mixed Pallet Count"
+                aria-label="Mixed Pallets Count"
               />
             </td>
             <td>
@@ -129,6 +137,6 @@
     </main>
   </div>
 
-  <script type="module" src="./pallet-list.js?v=20"></script>
+  <script type="module" src="./pallet-list.js?v=21"></script>
 </body>
 </html>
