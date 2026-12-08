@@ -25,7 +25,6 @@
 .sheet[data-order-theme="order1"] {
   --header-bg: #fef08a;
   --header-border: #ca8a04;
-  --header-ink: #111827;
   --header-sub: #854d0e;
   --thead-bg: #facc15;
   --thead-ink: #111827;
@@ -37,7 +36,6 @@
 .sheet[data-order-theme="order2"] {
   --header-bg: #bbf7d0;
   --header-border: #15803d;
-  --header-ink: #111827;
   --header-sub: #166534;
   --thead-bg: #16a34a;
   --thead-ink: #ffffff;
@@ -49,7 +47,6 @@
 .sheet[data-order-theme="pfg"] {
   --header-bg: #fed7aa;
   --header-border: #c2410c;
-  --header-ink: #111827;
   --header-sub: #9a3412;
   --thead-bg: #ea580c;
   --thead-ink: #ffffff;
@@ -544,7 +541,7 @@ tr.total-row td.total-qty-cell {
 .total-pending-hint {
   font-size: 11pt;
   font-weight: 600;
-  color: var(--muted);
+  color: var(--header-sub);
 }
 
 .sheet-footer {
@@ -729,6 +726,8 @@ tr.total-row td.total-qty-cell {
 
   table.summary-table {
     margin-top: 9px;
+    break-inside: avoid;
+    page-break-inside: avoid;
   }
 
   tr.subtotal-row td {
