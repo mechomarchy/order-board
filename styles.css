@@ -28,10 +28,9 @@
   --product-border: #d0d0d0;
   --product-fg: #000000;
 
-  /* Freezer WIP bubble (whiteboard magenta on pure white) */
+  /* Freezer WIP count (whiteboard magenta on pure white) */
   --freezer-fg: #c9185a;
   --freezer-bg: rgba(201, 24, 90, 0.08);
-  --freezer-bg-hover: rgba(201, 24, 90, 0.16);
   --freezer-border: rgba(201, 24, 90, 0.38);
 
   /* Orders (crisp whiteboard marker colors on Omarchy White canvas) */
@@ -50,6 +49,7 @@
   /* Tallies, check, ahead */
   --ink-tally: #6b3ce0;
   --ink-check: #1d4ed8;
+  --ink-check-hover: #1e40af;
   --ink-check-bg: rgba(29, 78, 216, 0.1);
   --ink-check-border: rgba(29, 78, 216, 0.44);
 
@@ -838,15 +838,15 @@ body.is-reordering * {
   cursor: grabbing;
 }
 
-/* 2. Freezer WIP Count Bubble (Left of Product Name) */
+/* 2. Freezer WIP Count — Bare Number (no box, no shading) */
 .freezer-btn {
   width: 58px;
   height: 32px;
-  border-radius: 9px;
-  border: 1.5px solid var(--freezer-border);
-  background: var(--freezer-bg);
+  border-radius: 8px;
+  border: none;
+  background: transparent;
   color: var(--freezer-fg);
-  font-size: 0.95rem;
+  font-size: 1.04rem;
   font-weight: 800;
   letter-spacing: -0.02em;
   cursor: pointer;
@@ -854,24 +854,22 @@ body.is-reordering * {
   align-items: center;
   justify-content: center;
   padding: 0 4px;
-  transition: background 0.13s ease, border-color 0.13s ease, transform 0.08s ease;
+  transition: background 0.13s ease, transform 0.08s ease;
 }
 
 .freezer-btn:hover {
-  background: var(--freezer-bg-hover);
-  border-color: var(--freezer-fg);
+  background: var(--freezer-bg);
   transform: translateY(-0.5px);
 }
 
 .freezer-btn.is-empty {
   background: transparent;
-  border: 1.5px dashed var(--border-soft);
+  border: none;
   color: var(--fg-faint);
   font-weight: 600;
 }
 
-.item-row:hover .freezer-btn.is-empty {
-  border-color: var(--freezer-border);
+body:not(.is-readonly) .item-row:hover .freezer-btn.is-empty {
   color: var(--freezer-fg);
   background: var(--freezer-bg);
 }
@@ -985,7 +983,7 @@ body.is-reordering * {
 .ink-ahead { color: var(--ink-ahead); }
 .ink-pink { color: var(--freezer-fg); }
 
-/* Circled Standard Pallet Count */
+/* Circled Standard Pallet Count — Clean Circle Outline, No Shading */
 .circled-num-btn {
   border: none;
   background: transparent;
@@ -1000,7 +998,7 @@ body.is-reordering * {
 
 .circled-num-btn:hover {
   transform: scale(1.08);
-  filter: brightness(0.94);
+  filter: brightness(0.9);
 }
 
 .circled-num {
@@ -1011,25 +1009,11 @@ body.is-reordering * {
   height: 32px;
   padding: 0 7px;
   border: 2px solid currentColor;
+  background: transparent;
   border-radius: 999px;
-  font-size: 0.92rem;
+  font-size: 0.96rem;
   font-weight: 800;
   line-height: 1;
-}
-
-.circled-num.ink-orange,
-.ink-orange .circled-num {
-  background: var(--ink-orange-bg);
-}
-
-.circled-num.ink-green,
-.ink-green .circled-num {
-  background: var(--ink-green-bg);
-}
-
-.circled-num.ink-blue,
-.ink-blue .circled-num {
-  background: var(--ink-blue-bg);
 }
 
 .circled-num.sm {
@@ -1039,7 +1023,7 @@ body.is-reordering * {
   border-width: 1.8px;
 }
 
-/* Unique Case Count Numbers (each pallet has its own badge + checkmark) */
+/* Unique Case Count Numbers — Bare Colored Numbers (no box, no shading) */
 .case-pallets-group {
   display: inline-flex;
   align-items: center;
@@ -1050,58 +1034,39 @@ body.is-reordering * {
 .case-pallet-unit {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 2px;
 }
 
 .case-pill-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 38px;
+  min-width: 28px;
   height: 30px;
-  padding: 0 8px;
-  border-radius: 8px;
-  font-size: 0.92rem;
+  padding: 0 4px;
+  border-radius: 7px;
+  font-size: 1.05rem;
   font-weight: 800;
   line-height: 1;
-  border: 1.5px solid currentColor;
+  border: none;
   background: transparent;
-  color: inherit;
   cursor: pointer;
-  transition: filter 0.12s ease, transform 0.1s ease;
+  transition: background 0.12s ease, transform 0.1s ease;
 }
 
 .case-pill-btn:hover {
-  filter: brightness(0.94);
-  transform: translateY(-0.5px);
-}
-
-.case-pill-btn.ink-orange {
-  color: var(--ink-orange);
-  background: var(--ink-orange-bg);
-  border-color: var(--ink-orange-border);
-}
-
-.case-pill-btn.ink-green {
-  color: var(--ink-green);
-  background: var(--ink-green-bg);
-  border-color: var(--ink-green-border);
-}
-
-.case-pill-btn.ink-blue {
-  color: var(--ink-blue);
-  background: var(--ink-blue-bg);
-  border-color: var(--ink-blue-border);
+  background: var(--bg-elevated);
+  transform: scale(1.06);
 }
 
 .case-check-btn {
-  width: 26px;
+  width: 24px;
   height: 26px;
 }
 
 .case-check-btn svg {
-  width: 17px;
-  height: 17px;
+  width: 19px;
+  height: 19px;
 }
 
 /* Combined divider when both standard + unique case counts are present */
@@ -1191,10 +1156,10 @@ body.is-reordering * {
   background: var(--ink-ahead-bg);
 }
 
-/* Checkmark Button (interactive for case-count pallets) & Derived Badge (automatic for circled pallets) */
+/* Bare Checkmark — no box/border; appears & disappears cleanly on click */
 .check-btn,
 .check-badge {
-  border: 1.5px solid transparent;
+  border: none;
   background: transparent;
   width: 28px;
   height: 28px;
@@ -1208,7 +1173,7 @@ body.is-reordering * {
 
 .check-btn {
   cursor: pointer;
-  transition: opacity 0.12s ease, background 0.12s ease, transform 0.1s ease, border-color 0.12s ease;
+  transition: opacity 0.12s ease, transform 0.1s ease, color 0.12s ease;
 }
 
 .check-badge {
@@ -1219,31 +1184,27 @@ body.is-reordering * {
 .check-btn.is-checked,
 .check-badge.is-checked {
   opacity: 1;
-  background: var(--ink-check-bg);
-  border-color: var(--ink-check-border);
+  color: var(--ink-check);
 }
 
 .check-btn.is-checked:hover {
-  filter: brightness(0.94);
-  transform: scale(1.06);
+  color: var(--ink-check-hover);
+  transform: scale(1.12);
 }
 
 .check-btn.is-unchecked {
-  opacity: 0.16;
-  color: var(--fg-muted);
-  border-color: var(--border-soft);
+  opacity: 0;
+  color: var(--ink-check);
 }
 
 .item-row:hover .check-btn.is-unchecked,
 .item-row:focus-within .check-btn.is-unchecked {
-  opacity: 0.78;
-  border-color: var(--ink-check-border);
-  color: var(--ink-check);
+  opacity: 0.24;
 }
 
 .check-btn.is-unchecked:hover {
-  opacity: 1 !important;
-  background: var(--ink-check-bg);
+  opacity: 0.72 !important;
+  transform: scale(1.08);
 }
 
 /* Working Ahead Tallies (After Checkmark) */
@@ -1945,7 +1906,7 @@ body.is-reordering * {
 
   .freezer-btn {
     width: 50px;
-    font-size: 0.86rem;
+    font-size: 0.94rem;
   }
 
   .product-name-wrap {
@@ -1968,7 +1929,7 @@ body.is-reordering * {
   .row-edit-btn,
   .cat-action-btn { opacity: 0.55; }
   .assign-order-btn { opacity: 0.6; }
-  .check-btn.is-unchecked { opacity: 0.28; }
+  .check-btn.is-unchecked { opacity: 0.22; }
 }
 
 @media print {

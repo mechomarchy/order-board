@@ -6,12 +6,12 @@ import {
   normalizeState,
   saveState,
   uid,
-} from './data.js?v=22';
+} from './data.js?v=24';
 import {
   BoardSyncManager,
   DEFAULT_BOARD_ID,
   DEFAULT_FIREBASE_URL,
-} from './sync.js?v=22';
+} from './sync.js?v=24';
 
 // ---------- Application State ----------
 const EDIT_UNLOCKED_KEY = 'bakery-order-board:edit-unlocked:v1';
@@ -239,16 +239,16 @@ function createTallySvg(count) {
 function createCheckSvg() {
   const svgNS = 'http://www.w3.org/2000/svg';
   const svg = document.createElementNS(svgNS, 'svg');
-  svg.setAttribute('width', '21');
-  svg.setAttribute('height', '21');
+  svg.setAttribute('width', '22');
+  svg.setAttribute('height', '22');
   svg.setAttribute('viewBox', '0 0 24 24');
   svg.setAttribute('fill', 'none');
   svg.setAttribute('aria-hidden', 'true');
 
   const path = document.createElementNS(svgNS, 'path');
-  path.setAttribute('d', 'M4.5 13.5L9.5 18.8L19.8 5.2');
+  path.setAttribute('d', 'M4.2 13.4L9.4 18.8L20 5');
   path.setAttribute('stroke', 'currentColor');
-  path.setAttribute('stroke-width', '2.8');
+  path.setAttribute('stroke-width', '3.2');
   path.setAttribute('stroke-linecap', 'round');
   path.setAttribute('stroke-linejoin', 'round');
   svg.appendChild(path);
